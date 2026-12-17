@@ -329,3 +329,27 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   2.0.2 with one byte changed stops with its name, where upstream main wrote a `.nup` from it. Numbers: `engine/peanuts/import/HOOKS.md`.
   2026-11-28: a compressed RomFS's hash levels are sized for its decompressed data, the hashes past its stored data zeros; only a level's blocks that hold
   hashes in use are checked now (a good Echoes of Wisdom base was refused as damaged at level 5). Round 64's follow-up.
+- 2026-12-16 (launcher language). Settings › App › Look › App language offers System default, English and 简体中文.
+  Simplified Chinese covers the ten settings sections and main launcher actions. Some deeper dialogs still use English.
+  Android 13+ stores the choice in LocaleManager. Android 12 uses launcher preferences. A game follows its own language choice, then the console's,
+  then the device language. Title metadata follows the device language.
+  Before the dev port, a UI test build on an AYANEO Pocket FIT (Android 14, Adreno 750, system driver) retained English,
+  Simplified Chinese and System default across three cold starts. Exit records and the crash log showed no crash or ANR
+  over 214 seconds. Android 12 and 14 emulator checks covered controller focus, bilingual search and unchanged DM_LANG
+  values for automatic and explicit choices. No game was launched.
+- 2026-12-17 (launcher language, [phase 1](../development/android/app-languages.md#migrate-one-setting)).
+  On an AYANEO Pocket FIT (Android 14, Adreno 750, system driver V@0762.24), the UI Lab debug build on
+  `dfa15b40` kept English, Simplified Chinese and System default across cold starts. The landscape keyboard
+  hid the search field. Moving Close beside the field kept the typed query visible in both languages.
+  Updating UI Lab preserved English. Changing the app locale with the controller focused on the 30 fps row
+  preserved its focus, value and localized accessibility label. Restored 60 fps and System default.
+  Exit records and the crash and event logs showed no crash or ANR over 1,591 seconds, including 734 seconds
+  on the fix. Four deliberate cold restarts and the package update account for all exits. No game was launched.
+  Android 12 and 14 emulators kept both language choices through an upgrade and cold start. A temporary English
+  title of “Maximum frame rate” preserved both navigation commands, bilingual search, help and controller focus.
+  Automatic game language and title metadata followed the device. An explicit Japanese choice stayed Japanese.
+  Two Android 12 emulator input timeouts during concurrent runs did not recur in the isolated rerun.
+  After the repository move, the same Pocket FIT ran UI Lab built on `a5c78cca`. English, Simplified Chinese
+  and System default cold starts took 248, 250 and 246 ms. The 30 fps row kept focus through the language
+  switch. Exit records and the crash and event logs showed no crash or ANR over 693 seconds, including three
+  intentional restarts. All 30 Android 12 and 14 emulator checks passed on the migrated build.

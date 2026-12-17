@@ -25,6 +25,7 @@ import java.util.Map;
 import dev.peanuts.app.R;
 import dev.peanuts.mii.MiiStore;
 import dev.peanuts.ui.Feel;
+import dev.peanuts.ui.AppText;
 import dev.peanuts.ui.PUi;
 
 /**
@@ -99,11 +100,11 @@ public final class UsersPage {
         cards.clear();
         View focus = wide ? cardsAndBox() : list();
         LinearLayout card = PUi.add(col, PUi.listCard(a), 12);
-        card.addView(new PUi.Setting(a, "", "Who's playing?", Feel.row(v -> whoPlays())).value(whoLabel()).chevron(a).view);
+        card.addView(new PUi.Setting(a, "", AppText.display(a, "Who's playing?"), Feel.row(v -> whoPlays())).value(whoLabel()).chevron(a).view);
         UserFace.rowIcon(a, card.getChildAt(0), "user");
         int miis = MiiStore.load(a.getFilesDir()).size();
-        card.addView(new PUi.Setting(a, "", "Miis", Feel.row(v -> a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.mii.MiiActivity"))))
-                .value(miis == 0 ? "No Miis yet, shared by every user" : miis == 1 ? "1 Mii, shared by every user" : miis + " Miis, shared by every user").chevron(a).view);
+        card.addView(new PUi.Setting(a, "", AppText.display(a, "Miis"), Feel.row(v -> a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.mii.MiiActivity"))))
+                .value(AppText.display(a, miis == 0 ? "No Miis yet, shared by every user" : miis == 1 ? "1 Mii, shared by every user" : miis + " Miis, shared by every user")).chevron(a).view);
         UserFace.rowIcon(a, card.getChildAt(1), "mii");
         if (tail != null) {
             if (tail.getParent() instanceof ViewGroup) ((ViewGroup) tail.getParent()).removeView(tail);
@@ -182,7 +183,7 @@ public final class UsersPage {
         ImageView plus = new ImageView(a);
         plus.setImageDrawable(PUi.icon(a, R.drawable.ic_add, R.color.pn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(a, 26), PUi.dp(a, 26)));
-        TextView t = PUi.text(a, "Add a user", 13, R.color.pn_text_2, 600);
+        TextView t = PUi.text(a, AppText.display(a, "Add a user"), 13, R.color.pn_text_2, 600);
         t.setPadding(0, PUi.dp(a, 6), 0, 0);
         c.addView(t, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> addUser()));
@@ -226,8 +227,8 @@ public final class UsersPage {
             } else card.addView(row);
         }
         if (users.size() < UsersPort.MAX) {
-            PUi.Setting add = new PUi.Setting(a, "", "Add a user", Feel.button(v -> addUser())).value("Up to " + UsersPort.MAX + ", each with saves of their own");
-            add.view.setContentDescription("Add a user");
+            PUi.Setting add = new PUi.Setting(a, "", AppText.display(a, "Add a user"), Feel.button(v -> addUser())).value(AppText.display(a, "Up to " + UsersPort.MAX + ", each with saves of their own"));
+            add.view.setContentDescription(AppText.display(a, "Add a user"));
             UserFace.rowIcon(a, add.view, "add");
             card.addView(add.view);
         }
@@ -279,13 +280,13 @@ public final class UsersPage {
         int index = users.indexOf(u);
         boolean starts = u.uid.equals(UsersPort.defaultUid(a));
         List<dev.peanuts.app.UserSaves.Saved> mine = dev.peanuts.app.UserSaves.of(a, u.uid);
-        View picture = PUi.button(a, "Change picture", PUi.Kind.PRIMARY, Feel.button(v ->
+        View picture = PUi.button(a, AppText.display(a, "Change picture"), PUi.Kind.PRIMARY, Feel.button(v ->
                 a.startActivity(new Intent(a, PictureActivity.class).putExtra(PictureActivity.EXTRA_UID, u.uid).putExtra(PictureActivity.EXTRA_INDEX, index))));
-        View rename = PUi.button(a, "Rename", PUi.Kind.TONAL, Feel.button(v -> name("Rename", u.name, nn -> { UsersPort.rename(a, u.uid, nn); refresh(); })));
-        View saves = mine.isEmpty() ? null : PUi.button(a, "Show saves", PUi.Kind.TONAL, Feel.button(v -> showSaves(u, mine)));   // each game's Saves tab, this user picked
+        View rename = PUi.button(a, AppText.display(a, "Rename"), PUi.Kind.TONAL, Feel.button(v -> name("Rename", u.name, nn -> { UsersPort.rename(a, u.uid, nn); refresh(); })));
+        View saves = mine.isEmpty() ? null : PUi.button(a, AppText.display(a, "Show saves"), PUi.Kind.TONAL, Feel.button(v -> showSaves(u, mine)));   // each game's Saves tab, this user picked
         View switchTo = starts || users.size() < 2 ? null   // the user playing now: games start as them
-                : PUi.button(a, "Switch to " + u.name, PUi.Kind.SOFT, Feel.button(v -> { UsersPort.setDefault(a, u.uid); refresh(); }));
-        View remove = u.first() ? null : PUi.button(a, "Remove user", PUi.Kind.DANGER, Feel.button(v -> remove(u)));
+                : PUi.button(a, AppText.display(a, "Switch to") + " " + u.name, PUi.Kind.SOFT, Feel.button(v -> { UsersPort.setDefault(a, u.uid); refresh(); }));
+        View remove = u.first() ? null : PUi.button(a, AppText.display(a, "Remove user"), PUi.Kind.DANGER, Feel.button(v -> remove(u)));
         if (wide) {
             buttons(b, picture, rename, saves);
             buttons(b, switchTo, remove);
@@ -331,13 +332,13 @@ public final class UsersPage {
         name.setGravity(Gravity.CENTER);
         PUi.add(who, name, 10, PUi.wrap());
         List<dev.peanuts.app.UserSaves.Saved> mine = dev.peanuts.app.UserSaves.of(a, u.uid);
-        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) PUi.add(who, PUi.chip(c, "Playing now"), 6, PUi.wrap());
-        PUi.add(who, PUi.chip(c, savesText(mine.size())), 6, PUi.wrap());
+        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) PUi.add(who, PUi.chip(c, AppText.display(a, "Playing now")), 6, PUi.wrap());
+        PUi.add(who, PUi.chip(c, AppText.display(a, savesText(mine.size()))), 6, PUi.wrap());
         root.addView(who, new LinearLayout.LayoutParams(PUi.dp(c, 170), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout right = new LinearLayout(c);
         right.setOrientation(LinearLayout.VERTICAL);
         right.addView(PUi.section(c, u.name + "'s saves"));
-        if (mine.isEmpty()) PUi.add(right, PUi.small(c, "No saves yet. Each game keeps a save for every user."), 8);
+        if (mine.isEmpty()) PUi.add(right, PUi.small(c, AppText.display(a, "No saves yet. Each game keeps a save for every user.")), 8);
         else {
             ScrollView sv = new ScrollView(c);
             LinearLayout card = PUi.listCard(c);
@@ -362,8 +363,8 @@ public final class UsersPage {
     // ---- What a user's card or row says ----
 
     private String meta(UsersPort.User u) {
-        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) return "Playing now";
-        return savesText(saves(a, u.uid));
+        if (u.uid.equals(UsersPort.defaultUid(a)) && users.size() > 1) return AppText.display(a, "Playing now");
+        return AppText.display(a, savesText(saves(a, u.uid)));
     }
 
     static String savesText(int n) { return n == 0 ? "No saves yet" : n == 1 ? "1 save" : n + " saves"; }
@@ -387,7 +388,7 @@ public final class UsersPage {
                             if (!dev.peanuts.app.UserSaves.open(a, mine.get(w).titleId, u.uid))
                                 dev.peanuts.ui.Toasts.makeText(a, mine.get(w).name + " is not in the library", Toast.LENGTH_SHORT).show();
                         })
-                        .setNegativeButton("Cancel", null).create();
+                        .setNegativeButton(AppText.display(a, "Cancel"), null).create();
                 Feel.dialog(d);
                 d.show();
                 if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());
@@ -475,7 +476,7 @@ public final class UsersPage {
             String n = UsersPort.clean(f.getText().toString());
             if (n.isEmpty()) { Feel.refused(a); dev.peanuts.ui.Toasts.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
             done.accept(n);
-        })).setNegativeButton("Cancel", null).create();
+        })).setNegativeButton(AppText.display(a, "Cancel"), null).create();
         f.setOnEditorActionListener((v, action, e) -> {   // the keyboard's Done (or Enter) is OK: it did nothing, so the next word went into the same name
             boolean enter = e != null && e.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER && e.getAction() == android.view.KeyEvent.ACTION_DOWN;
             if (action != EditorInfo.IME_ACTION_DONE && !enter) return false;
@@ -488,17 +489,18 @@ public final class UsersPage {
     }
 
     private String whoLabel() {
-        if (users.size() < 2) return "Asks when there are two or more users";
-        if (UsersPrefs.whoMode(a) == WhoPlays.ASK) return "Asks when the app opens and before games from shortcuts";
+        if (users.size() < 2) return AppText.display(a, "Asks when there are two or more users");
+        if (UsersPrefs.whoMode(a) == WhoPlays.ASK) return AppText.display(a, "Asks when the app opens and before games from shortcuts");
         UsersPort.User d = find(UsersPort.defaultUid(a));
-        return "Don't ask, " + (d != null ? d.name : users.get(0).name) + " plays";
+        String player = d != null ? d.name : users.get(0).name;
+        return AppText.display(a, "Don't ask") + (dev.peanuts.ui.AppLanguage.chinese(a) ? "，使用 " + player : ", " + player + " plays");
     }
 
     private void whoPlays() {
         String[] items = {"Ask when the app opens and before games from shortcuts or frontends", "Don't ask"};   // one setting for both questions (WhoPlays)
-        AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle("Who's playing?")
-                .setSingleChoiceItems(items, UsersPrefs.whoMode(a), (x, w) -> { UsersPrefs.whoMode(a, w); Feel.picked(x); x.dismiss(); refresh(); })
-                .setNegativeButton("Cancel", null).create();
+        AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(AppText.display(a, "Who's playing?"))
+                .setSingleChoiceItems(AppText.labels(a, items), UsersPrefs.whoMode(a), (x, w) -> { UsersPrefs.whoMode(a, w); Feel.picked(x); x.dismiss(); refresh(); })
+                .setNegativeButton(AppText.display(a, "Cancel"), null).create();
         Feel.dialog(d);
         d.show();
         if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());

@@ -147,7 +147,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('BuildPipeline.watch(queueChanged)', lib)
         self.assertIn('BuildPipeline.resume(a);', lib)
         self.assertIn('"Queued, " + p', lib)
-        self.assertIn('"Build all", "Build all that need it", v -> act(a, Library::buildAllAsk)', lib, "Build all in Home's bar (the dock on a phone)")
+        self.assertIn('AppText.display(a, "Build all"), AppText.display(a, "Build all that need it"), v -> act(a, Library::buildAllAsk)', lib, "Build all in Home's bar (the dock on a phone)")
         self.assertIn('"Dismiss"', lib)
         self.assertIn('"Up next"', read(APP / 'main/java/dev/peanuts/ui/BuildsPage.java'), "Up next is the Builds page's")
         sheet = read(APP / 'main/java/dev/peanuts/ui/GameSheet.java')
@@ -189,7 +189,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('UI.postDelayed(show, BUILD_ALL_SHEET_MS);', ask)
         self.assertIn('static final long BUILD_ALL_SHEET_MS = 100;', lib, 'at once (only a check over within 100 ms shows none)')
         self.assertIn('bar.setProgress(done)', ask)
-        self.assertIn('String line = checkingText(n, total, t.name);', ask, 'the sheet names how far it is and the game it reads')
+        self.assertIn('String line = chinese ?', ask)
+        self.assertIn(': checkingText(n, total, t.name);', ask, 'the sheet names how far it is and the game it reads')
         self.assertIn('"Checking your built games: " + (done + 1) + " of " + total', lib)
         # nothing that reads files before the sheet: asksFirst (settings, the update choice) and the packs run in the thread
         head = ask[:ask.index('new Thread(')]
@@ -203,7 +204,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('int n = 0, total = unknown.size();', body)
         self.assertIn('boolean fits = BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir);', body)
         self.assertNotIn('BuildPipeline.upToDate(', body)
-        self.assertIn('.setNegativeButton("Cancel", (d, w) -> stop.run())', ask)
+        self.assertIn('.setNegativeButton(AppText.display(a, "Cancel"), (d, w) -> stop.run())', ask)
         self.assertIn('wait.setOnCancelListener(d -> stop.run());', ask, 'Back cancels as Cancel does')
         self.assertIn('if (buildAllRun != run) return;   // cancelled: nothing is asked', ask, 'Cancel stops the reading')
         self.assertIn('if (buildAllRun != run) return;   // cancelled (a check', ask, "an old check's end never answers or frees a newer one")

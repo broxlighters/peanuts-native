@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import dev.peanuts.app.R;
 import dev.peanuts.PeanutsPrefs;
 
 import java.io.File;
@@ -37,7 +38,7 @@ public final class LibrarySettings {
     public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
-    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
+    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, languageRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
     private static Activity rowsOf;
     private static boolean rescanAsked;   // Rescan was tapped: its row says what the scan found
 
@@ -55,7 +56,7 @@ public final class LibrarySettings {
         card.addView(keysRow.view);
         fontsRow = new PUi.Setting(a, "🔤", "Firmware", Haptics.on(Haptics.Word.TICK, v -> pickFirmwareSource(a))).chevron(a);
         card.addView(fontsRow.view);
-        PUi.add(card, PUi.body(a, KEYS_FIRMWARE_GUIDANCE), 12);
+        PUi.add(card, PUi.body(a, AppText.display(a, KEYS_FIRMWARE_GUIDANCE)), 12);
         rescanRow = new PUi.Setting(a, "🔄", "Rescan", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
         card.addView(rescanRow.view);
         // Builds (SettingsSections): when a new build of the queue may start (BuildService.waitFor); the game that builds goes on either way
@@ -81,11 +82,13 @@ public final class LibrarySettings {
         String played = dev.peanuts.launch.PlayTime.totalLine(a);   // the total play time of every game (dev.peanuts.launch.PlayTime), once one was played
         if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "Played", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
         // Home view (Settings › App › Look): how Home shows the games; the five at once, as the View button held on Home (Library.chooseView)
-        homeViewRow = new PUi.Setting(a, "", "Home view", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows))).chevron(a);   // no emoji: its tile is the "library" icon (SettingsSections)
+        homeViewRow = LookText.row(a, "Home view", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows)));   // no emoji: its tile is the "library" icon (SettingsSections)
         card.addView(homeViewRow.view);
         // Theme: the Theme page (dev.peanuts.ui.ThemePage), the chosen theme's name as the value
-        themeRow = new PUi.Setting(a, "🎨", "Theme", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
+        themeRow = LookText.row(a, "Theme", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a)));
         card.addView(themeRow.view);
+        languageRow = LookText.row(a, "App language", Haptics.on(Haptics.Word.TICK, v -> AppLanguage.show(a)));
+        card.addView(languageRow.view);
         // Haptics and Motion: each row is its own switch between two values, System (the default: what Android's settings say) and the quieter one
         hapticsRow = new PUi.Setting(a, "📳", "Haptics", v -> {
             boolean off = !PeanutsPrefs.hapticsOff(a);
@@ -264,12 +267,14 @@ public final class LibrarySettings {
 
     /** One of Smooth Experience's parts in its block: no tile, a little smaller than a row of its own; its switch (the row turns it, one focus stop) and its line */
     private static void smoothPart(Activity a, LinearLayout box, PUi.Setting r, String key) {
-        r.value(dev.peanuts.smooth.SmoothItems.of(key).line).toggle(a, PeanutsPrefs.smoothItem(a, key), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.smoothItem(a, key, on); refreshRows(); });
+        r.value(AppText.display(a, dev.peanuts.smooth.SmoothItems.of(key).line)).toggle(a, PeanutsPrefs.smoothItem(a, key), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.smoothItem(a, key, on); refreshRows(); });
         r.view.setOnClickListener(v -> r.toggle.toggle());
         r.view.getChildAt(0).setVisibility(android.view.View.GONE);   // the tile: the switch above has the icon
         r.view.setMinimumHeight(PUi.dp(a, 52));
         r.view.setPadding(PUi.dp(a, 4), PUi.dp(a, 6), PUi.dp(a, 12), PUi.dp(a, 6));
-        ((android.widget.TextView) ((LinearLayout) r.view.getChildAt(1)).getChildAt(0)).setTextSize(15);
+        android.widget.TextView name = (android.widget.TextView) ((LinearLayout) r.view.getChildAt(1)).getChildAt(0);
+        name.setTextSize(15);
+        name.setText(AppText.display(a, name.getText().toString()));
         box.addView(r.view);
     }
 
@@ -289,8 +294,10 @@ public final class LibrarySettings {
                 ? "On: no .nup copy for NSP and XCI"
                 : "Off: imports into a .nup copy");
         if (companionsRow != null) companionsRow.value(companionsValue(a));
-        if (homeViewRow != null) homeViewRow.value(HomeViews.NAMES[HomeViews.of(PeanutsPrefs.homeView(a))]);
-        if (themeRow != null) themeRow.value(Themes.name(Themes.current(a)));
+        if (homeViewRow != null) homeViewRow.value(LookText.home(a, HomeViews.of(PeanutsPrefs.homeView(a))));
+        if (themeRow != null) themeRow.value(LookText.theme(a, Themes.current(a)));
+        if (languageRow != null) languageRow.value(AppLanguage.resources(a).getString(R.string.ui_language_value,
+                AppLanguage.value(a), LookText.text(a, R.string.ui_language_hint)));
         if (hapticsRow != null) hapticsRow.value(PeanutsPrefs.hapticsOff(a) ? "Off. Tap to follow the system's touch feedback setting again."
                 : "System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.");
         if (motionRow != null) motionRow.value(PeanutsPrefs.motionReduced(a) ? "Reduced: fades and progress only. Tap to follow the system's animation setting again."
@@ -395,7 +402,7 @@ public final class LibrarySettings {
     /** The keys picker (Settings › Console › Keys, the first-run setup, the sheet's Add keys…) */
     public static void pickKeys(Activity a) {
         Sheet.Body box = new Sheet.Body(a);
-        box.text(KEYS_FIRMWARE_GUIDANCE);
+        box.text(AppText.display(a, KEYS_FIRMWARE_GUIDANCE));
         PUi.sheet(a, "Firmware and keys", box)
                 .setPositiveButton("Choose keys", (d, w) -> pickFile(a, REQ_KEYS, "Pick your prod.keys"))
                 .setNegativeButton("Cancel", null).show();
@@ -421,7 +428,7 @@ public final class LibrarySettings {
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
         box.text("Pick the folder your firmware is extracted into, or a firmware .zip (its NCA files flat inside, stored or deflated).");
-        box.text(KEYS_FIRMWARE_GUIDANCE);
+        box.text(AppText.display(a, KEYS_FIRMWARE_GUIDANCE));
         box.row(new PUi.Setting(a, "📁", "Folder", v -> { d[0].dismiss(); pickFolder(a, REQ_FIRMWARE, "Pick your firmware folder"); }).chevron(a).view);
         box.row(new PUi.Setting(a, "🗜️", "Zip file", v -> { d[0].dismiss(); pickFile(a, REQ_FIRMWARE_ZIP, "Pick your firmware zip", "application/zip"); }).chevron(a).view);
         d[0] = PUi.sheet(a, "Firmware", box).setPositiveButton("Cancel", null).show();

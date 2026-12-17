@@ -30,6 +30,9 @@ public final class SettingsSectionsJvmTest {
         }
         eq("[Library, Console, Graphics, Controls, Screens, Users, App, Help, Developer, About]", labels);
         eq(labels, SettingsSections.names());
+        eq("graphics/Speed", SettingsSections.find(" FRAME RATE CAP "));
+        eq("gauge", SettingsSections.place(SettingKeys.FRAME_RATE_CAP, null).icon);
+        eq(0, SettingsSections.order(SettingsSections.section("graphics"), "Speed", SettingKeys.FRAME_RATE_CAP));
 
         // the rows of the long page, by the heading they were built under
         eq("library/Folders", SettingsSections.place("Game folder", "Library"));
@@ -48,6 +51,9 @@ public final class SettingsSectionsJvmTest {
         eq("console/Keys and firmware", SettingsSections.place("Firmware", "Library"));
         eq("console/Clock", SettingsSections.place("Time of day", "System"));
         eq("graphics/Driver", SettingsSections.place("GPU driver", "System"));
+        eq("graphics/Speed", SettingsSections.place(SettingKeys.FRAME_RATE_CAP, "Performance and picture"));
+        eq("graphics/Speed", SettingsSections.find(SettingKeys.FRAME_RATE_CAP));
+        eq("graphics/Speed", SettingsSections.find("Frame rate cap"));
         eq("graphics/Picture", SettingsSections.place("Upscaler", "Performance and picture"));
         eq("graphics/Speed", SettingsSections.place("Overlay", "Display"));
         eq("screens/Second screen", SettingsSections.place("Swap screens", "Library"));
@@ -145,7 +151,7 @@ public final class SettingsSectionsJvmTest {
         // a phone's cards (SettingsPage's overview): the values a section is set to, short ones only; else its few words
         java.util.Map<String, String> now = new java.util.HashMap<>();
         now.put("GPU driver", "System");
-        now.put("Frame rate cap", "60 fps");
+        now.put(SettingKeys.FRAME_RATE_CAP, "60 fps");
         now.put("Theme", "Classic");
         now.put("Home view", "Grid");
         now.put("Button mapping", "Default");

@@ -670,7 +670,7 @@ final class GameSettings {
         d[0] = Ui.sheet(a, "3D scene · " + g.name, box).setNegativeButton("Cancel", null).show();
     }
 
-    static String phoneTag() { return java.util.Locale.getDefault().toLanguageTag(); }
+    static String phoneTag() { return dev.peanuts.ui.AppLanguage.phoneTag(PathUtil.app); }
 
     // PEANUTS(upstream-candidate): per-game language defaults to global console language
     /** Game language (DM_LANG, GameLanguage): the global console language first (the default), then the console's languages; a game without the one picked uses one it has */

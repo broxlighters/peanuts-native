@@ -377,7 +377,7 @@ public final class BottomPanel extends Presentation {
         exText = PUi.body(c, "");
         exText.setLineSpacing(0, 1.3f);
         PUi.add(exCard, exText, 12);
-        exSwitch = new PUi.Segmented(c, new String[] {"Off", "On"}, 0, i -> {
+        exSwitch = new PUi.Segmented(c, AppText.labels(c, new String[] {"Off", "On"}), 0, i -> {
             BottomScreen.Explain e = shownExplain;
             if (e == null || e.flip == null || e.on == null || (i == 1) == e.on) return;
             Haptics.play(exSwitch, Haptics.Word.CLICK);
@@ -678,9 +678,9 @@ public final class BottomPanel extends Presentation {
         setLine(cardLine1, cardLine1Row, l1);
         setLine(cardLine2, cardLine2, l2);
         cardPrimary.setVisibility(k.primary != null ? View.VISIBLE : View.GONE);
-        if (k.primary != null) { cardPrimary.setText(k.primaryLabel); setKey(cardPrimary, pad ? "A" : null, k.primaryIcon); }
+        if (k.primary != null) { cardPrimary.setText(AppText.display(getContext(), k.primaryLabel)); setKey(cardPrimary, pad ? "A" : null, k.primaryIcon); }
         cardSecond.setVisibility(k.second != null ? View.VISIBLE : View.GONE);
-        if (k.second != null) cardSecond.setText(k.secondLabel);
+        if (k.second != null) cardSecond.setText(AppText.display(getContext(), k.secondLabel));
         boolean together = k.together != null;
         cardTogether.setVisibility(together ? View.VISIBLE : View.GONE);
         ViewGroup.LayoutParams tile = cardTile.getLayoutParams();
@@ -777,7 +777,7 @@ public final class BottomPanel extends Presentation {
         exNowBox.setVisibility(now ? View.VISIBLE : View.GONE);
         if (now) exNow.setText(e.value);
         exChips.setVisibility(row && e.deflt != null ? View.VISIBLE : View.GONE);
-        if (e.deflt != null) exDefault.setText("App default: " + e.deflt);
+        if (e.deflt != null) exDefault.setText(AppText.display(getContext(), "App default") + ": " + e.deflt);
         bindKeys(e);
         exList.removeAllViews();
         exList.setVisibility(row ? View.GONE : View.VISIBLE);

@@ -1,5 +1,9 @@
 package dev.peanuts.app;
 
+import dev.peanuts.ui.AppText;
+import dev.peanuts.ui.SettingKeys;
+import dev.peanuts.ui.SettingsText;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -62,8 +66,13 @@ public final class MainActivity extends Activity {
     private String pendingId;
     private File pendingPackPick;   // the pack folder the user just picked (remembered in Prefs once it is accepted)
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(dev.peanuts.ui.AppLanguage.launcherContext(base));
+    }
+
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        dev.peanuts.ui.AppLanguage.migrate(this);
         Prefs.dropXboxSwap(this);   // PEANUTS: Xbox button label swap removed
         if (saved != null) settingsPage = saved.getBoolean("settings");
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
@@ -299,10 +308,10 @@ public final class MainActivity extends Activity {
 
     // PEANUTS begin: FAQ, Settings and the user playing now end Home's bar (dev.peanuts.ui.HomeBar)
     private void headerButtons(LinearLayout bar) {
-        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, "FAQ",
-                "Questions and answers", null, v -> openLink(WIKI_URL)));
-        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, "Settings",
-                "Settings (X)", dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));
+        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_wiki, AppText.display(this, "FAQ"),
+                AppText.display(this, "Questions and answers"), null, v -> openLink(WIKI_URL)));
+        bar.addView(dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_settings, AppText.display(this, "Settings"),
+                AppText.display(this, "Settings (X)"), dev.peanuts.ui.BottomScreen.settingsGlyph(this, 14), v -> page(true)));
         bar.addView(dev.peanuts.users.ProfileButton.make(this, () -> page(true)));   // the user playing now, with two users or more: Profile and switching (dev.peanuts.users)
     }
     // PEANUTS end
@@ -366,22 +375,23 @@ public final class MainActivity extends Activity {
         ctl.addView(new Ui.Setting(this, "🎮", "On-screen controller", v -> TouchPage.open(this)).chevron(this)   // its own page: layout, when it shows, look and feel
                 .value("Layout, when it shows, size, opacity and vibration").view);
         Ui.Setting rot = new Ui.Setting(this, "🔄", "Screen rotation", null).chevron(this);
-        rot.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Screen rotation")
-                .setSingleChoiceItems(Prefs.ROTATION_NAMES, Prefs.rotation(this), (d, w) -> { Prefs.rotation(this, w); rot.value(rotationLabel(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+        rot.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "Screen rotation"))
+                .setSingleChoiceItems(AppText.labels(this, Prefs.ROTATION_NAMES), Prefs.rotation(this), (d, w) -> { Prefs.rotation(this, w); rot.value(rotationLabel(w)); d.dismiss(); })
+                .setNegativeButton(AppText.display(this, "Cancel"), null).show());
         rot.value(rotationLabel(Prefs.rotation(this)));
         play.addView(rot.view);
         // How a controller opens the in-game panel (PadPanel); the panel opens by touch with a swipe in from the right edge or Back
         Ui.Setting padPanel = new Ui.Setting(this, "🎛️", "Controller: in-game panel", null).chevron(this);
-        padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("Open the in-game panel with a controller")
-                .setSingleChoiceItems(PadPanel.OPEN_NAMES, Prefs.panelPad(this), (d, w) -> { Prefs.panelPad(this, w); padPanel.value(padPanelLabel(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+        padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "Open the in-game panel with a controller"))
+                .setSingleChoiceItems(AppText.labels(this, PadPanel.OPEN_NAMES), Prefs.panelPad(this), (d, w) -> { Prefs.panelPad(this, w); padPanel.value(padPanelLabel(w)); d.dismiss(); })
+                .setNegativeButton(AppText.display(this, "Cancel"), null).show());
         padPanel.value(padPanelLabel(Prefs.panelPad(this)));
         ctl.addView(padPanel.view);
         resRow = new Ui.Setting(this, "🖼️", "Resolution", v -> gameRes()).chevron(this);
         perf.addView(resRow.view);
         if (!Profile.anyResolution()) resRow.view.setVisibility(View.GONE);   // no game of this APK has a window_fn or graphics_scale lever: the default would do nothing
-        capRow = new Ui.Setting(this, "⏱️", "Frame rate cap", v -> fpsCap()).chevron(this);
+        capRow = new Ui.Setting(this, "⏱️", SettingsText.capTitle(this), v -> fpsCap()).chevron(this);
+        capRow.view.setTag(R.id.settings_identity, SettingKeys.FRAME_RATE_CAP);
         perf.addView(capRow.view);
         perf.addView(ScreenMode.defaultRow(this).view);   // PEANUTS: Console mode's default for every game
         perf.addView(ResScale.defaultRow(this).view);   // PEANUTS: Resolution scale's default for every game
@@ -394,9 +404,9 @@ public final class MainActivity extends Activity {
                 w -> GameUpscaler.sharpDefault(this, GameUpscaler.SHARPS[w]))).chevron(this);
         perf.addView(sharpRow.view);
         Ui.Setting crt = new Ui.Setting(this, "📼", "CRT filter", null).chevron(this);   // PEANUTS: the default for every game (CrtFilter)
-        crt.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle("CRT filter")
-                .setSingleChoiceItems(CrtFilter.MODES, CrtFilter.mode(this), (d, w) -> { CrtFilter.modeDefault(this, w); crt.value(CrtFilter.label(w)); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+        crt.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "CRT filter"))
+                .setSingleChoiceItems(AppText.labels(this, CrtFilter.MODES), CrtFilter.mode(this), (d, w) -> { CrtFilter.modeDefault(this, w); crt.value(CrtFilter.label(w)); d.dismiss(); })
+                .setNegativeButton(AppText.display(this, "Cancel"), null).show());
         crt.value(CrtFilter.label(CrtFilter.mode(this)));
         perf.addView(crt.view);
         if (dev.peanuts.CompanionCrt.supported())   // PEANUTS: the CRT filter on the companion's page too (dev.peanuts.CompanionCrt; Android 13 and later)
@@ -429,13 +439,13 @@ public final class MainActivity extends Activity {
             System.arraycopy(GameLanguage.NAMES, 0, labels, 1, GameLanguage.NAMES.length);
             String cur = Prefs.consoleLang(this);
             int checked = cur == null ? 0 : 1 + Math.max(0, java.util.Arrays.asList(GameLanguage.CODES).indexOf(cur));
-            new dev.peanuts.ui.Sheet(this).setTitle("Console language")
-                    .setSingleChoiceItems(labels, checked, (x, w) -> {
+            new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "Console language"))
+                    .setSingleChoiceItems(AppText.labels(this, labels), checked, (x, w) -> {
                         String picked = w == 0 ? null : GameLanguage.CODES[w - 1];
                         Prefs.consoleLang(this, picked);
                         langRow.value(GameLanguage.label(picked, GameSettings.phoneTag()));
                         x.dismiss();
-                    }).setNegativeButton("Cancel", null).show();
+                    }).setNegativeButton(AppText.display(this, "Cancel"), null).show();
         });
         langRow.value(GameLanguage.label(Prefs.consoleLang(this), GameSettings.phoneTag()));
         sys.addView(langRow.view);
@@ -503,7 +513,7 @@ public final class MainActivity extends Activity {
         for (String[] it : Overlay.ITEMS) if (Prefs.overlayItem(this, it[0])) n++;
         overlayRow.value(ov ? "On · " + n + " of " + Overlay.ITEMS.length + " items" : "Off");
         resRow.value(resLabel());
-        capRow.value(capLabel(Prefs.fpsCap(this)));
+        capRow.value(SettingsText.updateCap(capRow.view, Prefs.fpsCap(this)));
         upsRow.value(GameUpscaler.MODES[GameUpscaler.mode(this)]);
         sharpRow.value(GameUpscaler.sharpName(GameUpscaler.sharp(this)));
         sharpRow.view.setVisibility(GameUpscaler.mode(this) == GameUpscaler.MODE_FSR ? View.VISIBLE : View.GONE);
@@ -1701,7 +1711,7 @@ public final class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         Overlay.rows(this, box, null);
         dev.peanuts.overlay.HudSettings.rows(this, box);   // PEANUTS: overlay style and preset
-        Ui.sheet(this, "Overlay", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings()).show();
+        Ui.sheet(this, AppText.display(this, "Overlay"), box).setPositiveButton(AppText.display(this, "Done"), null).setOnDismissListener(d -> refreshSettings()).show();
     }
 
     private String resLabel() { return Prefs.windowName(Prefs.window(this), true); }
@@ -1709,8 +1719,8 @@ public final class MainActivity extends Activity {
     /** Game resolution: the window size the host gives the game (DM_WINDOW), from the next start */
     private void gameRes() {
         int i = Math.max(0, java.util.Arrays.asList(Prefs.WINDOWS).indexOf(Prefs.window(this)));
-        new dev.peanuts.ui.Sheet(this).setTitle("Game resolution").setSingleChoiceItems(Prefs.WINDOW_NAMES, i, (d, w) -> { Prefs.window(this, Prefs.WINDOWS[w]); refreshSettings(); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "Game resolution")).setSingleChoiceItems(AppText.labels(this, Prefs.WINDOW_NAMES), i, (d, w) -> { Prefs.window(this, Prefs.WINDOWS[w]); refreshSettings(); d.dismiss(); })
+                .setNegativeButton(AppText.display(this, "Cancel"), null).show();
     }
 
     static String capLabel(int v) { return v < 0 ? "Default" : v == 0 ? "The game's own" : v + " fps"; }
@@ -1719,16 +1729,16 @@ public final class MainActivity extends Activity {
     private void fpsCap() {
         int cur = Prefs.fpsCap(this), n = Prefs.FPS_CAPS.length;
         String[] labels = new String[n + 1];
-        labels[0] = capLabel(-1);
+        labels[0] = SettingsText.capLabel(this, -1);
         int checked = 0;
         for (int k = 0; k < n; k++) {
             int v = Prefs.FPS_CAPS[k];
-            labels[k + 1] = capLabel(v);
+            labels[k + 1] = SettingsText.capLabel(this, v);
             if (v == cur) checked = k + 1;
         }
-        new dev.peanuts.ui.Sheet(this).setTitle("Frame rate cap")
+        new dev.peanuts.ui.Sheet(this).setTitle(SettingsText.capTitle(this))
                 .setSingleChoiceItems(labels, checked, (d, w) -> { Prefs.fpsCap(this, w == 0 ? -1 : Prefs.FPS_CAPS[w - 1]); refreshSettings(); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(AppText.display(this, "Cancel"), null).show();
     }
 
     /** Frame generation's settings and the Lossless.dll found (or a manual pick when it is in none of the known places) */
@@ -1737,7 +1747,7 @@ public final class MainActivity extends Activity {
         File dll = Lsfg.find(this);
         Lsfg.rows(this, box, Lsfg.note + (dll != null ? "" : ". Put it in Documents/Emulation/bios or Switch2, or pick it."), null, () -> {});
         box.group(Ui.small(this, "Ported from Eden (GPL-3.0-or-later). Lossless.dll is yours; it is never part of the app."));
-        Ui.sheet(this, "Frame generation", box).setPositiveButton("Done", null).setOnDismissListener(d -> refreshSettings())
+        Ui.sheet(this, AppText.display(this, "Frame generation"), box).setPositiveButton(AppText.display(this, "Done"), null).setOnDismissListener(d -> refreshSettings())
                 .setNeutralButton("Pick Lossless.dll", (d, w) -> {
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
                     startActivityForResult(i, PICK_DLL);
@@ -1791,6 +1801,6 @@ public final class MainActivity extends Activity {
     }
     /** A default's choice in Settings (no "Default" entry: this is the default) */
     private void pick(String title, String[] items, int cur, java.util.function.IntConsumer set) {
-        new dev.peanuts.ui.Sheet(this).setTitle(title).setSingleChoiceItems(items, cur, (d, w) -> { set.accept(w); refreshSettings(); d.dismiss(); }).setNegativeButton("Cancel", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, title)).setSingleChoiceItems(AppText.labels(this, items), cur, (d, w) -> { set.accept(w); refreshSettings(); d.dismiss(); }).setNegativeButton(AppText.display(this, "Cancel"), null).show();
     }
 }

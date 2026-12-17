@@ -391,12 +391,12 @@ final class SetupPage {
             bl.setMarginEnd(PUi.dp(a, 10));
             head.addView(back, bl);
         }
-        head.addView(PUi.section(a, over));
+        head.addView(PUi.section(a, AppText.display(a, over)));
         PUi.add(page, head, s == Step.WELCOME || wide ? 0 : 14);
-        TextView q = PUi.text(a, question(a, s), s == Step.WELCOME ? 34 : 28, R.color.pn_text, 800);
+        TextView q = PUi.text(a, AppText.display(a, question(a, s)), s == Step.WELCOME ? 34 : 28, R.color.pn_text, 800);
         q.setAccessibilityHeading(true);
         PUi.add(page, q, 4);
-        PUi.add(page, PUi.text(a, line(a, s, st), 15, R.color.pn_text_2, 400), 8);
+        PUi.add(page, PUi.text(a, AppText.display(a, line(a, s, st)), 15, R.color.pn_text_2, 400), 8);
         LinearLayout body = new LinearLayout(a);
         body.setOrientation(LinearLayout.VERTICAL);
         PUi.add(page, body, 16, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -423,7 +423,7 @@ final class SetupPage {
         PUi.add(page, row, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (s == Step.DONE && wide) page.addView(new View(a), 0, new LinearLayout.LayoutParams(1, 0, 1));   // the end's words in the middle, as the welcome's
         if (s == Step.WELCOME) {
-            TextView foot = PUi.text(a, "Keys, firmware and folders stay on this device.", 12, R.color.pn_text_2, 400);
+            TextView foot = PUi.text(a, AppText.display(a, "Keys, firmware and folders stay on this device."), 12, R.color.pn_text_2, 400);
             if (!wide) foot.setGravity(Gravity.CENTER);
             PUi.add(page, foot, 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             if (wide) page.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
@@ -453,6 +453,7 @@ final class SetupPage {
             case FIRMWARE: return "Games take their fonts from it, Miis their parts. The same version as your keys.";
             case GAMES: return "Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.";
             default:
+                if (AppLanguage.chinese(a)) return AppLanguage.resources(a).getString(R.string.look_setup_summary, st.gameFolders, st.addonFolders);
                 return "In " + count(st.gameFolders, "game folder") + (st.addonFolders > 0 ? ", with " + count(st.addonFolders, "update and DLC folder") : "")
                         + ". Anything here can be changed later in Settings.";
         }
@@ -469,7 +470,7 @@ final class SetupPage {
             buttons.add(primary = next(a, Step.ACCESS));
             return;
         }
-        body.addView(PUi.text(a, "Android opens its page for this app: turn the switch on, then come back here.", 13, R.color.pn_text_2, 400));
+        body.addView(PUi.text(a, AppText.display(a, "Android opens its page for this app: turn the switch on, then come back here."), 13, R.color.pn_text_2, 400));
         buttons.add(primary = main(a, "Allow access", "lock", v -> LibrarySettings.openAccessSettings(a)));
     }
 
@@ -491,7 +492,7 @@ final class SetupPage {
     private static void firmware(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons, boolean wide) {
         String state = LibrarySettings.firmwareState();
         String fw = PeanutsPrefs.firmwareDir(a);
-        String name = fw == null ? "Firmware" : new File(fw).getName();
+        String name = fw == null ? AppText.display(a, "Firmware") : new File(fw).getName();
         boolean reading = state != null && (state.startsWith("Reading") || state.startsWith("Copying"));
         if (reading) {
             LinearLayout card = new LinearLayout(a);
@@ -613,7 +614,7 @@ final class SetupPage {
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
         mid.addView(new CrackingPeanut(a), new LinearLayout.LayoutParams(PUi.dp(a, 180), PUi.dp(a, 180)));
-        TextView t = PUi.text(a, "Setting up Peanuts Native", 20, R.color.pn_text, 700);
+        TextView t = PUi.text(a, AppText.display(a, "Setting up Peanuts Native"), 20, R.color.pn_text, 700);
         t.setPadding(0, PUi.dp(a, 12), 0, 0);
         mid.addView(t, PUi.wrap());
         cover.addView(mid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -714,6 +715,16 @@ final class SetupPage {
                 e.rows.add(new CharSequence[] {"Games", String.valueOf(gamesFound())});
         }
         if (s != Step.WELCOME && s != Step.DONE) { e.keys.add(new String[] {"A", "Choose"}); e.keys.add(new String[] {"B", "Back"}); }
+        e.title = AppText.display(a, e.title);
+        e.place = AppText.display(a, e.place);
+        e.text = AppText.display(a, e.text);
+        for (CharSequence[] row : e.rows) {
+            row[0] = AppText.display(a, row[0].toString());
+            row[1] = AppText.display(a, row[1].toString());
+        }
+        for (String[] key : e.keys) {
+            key[1] = AppText.display(a, key[1]);
+        }
         return e;
     }
 
@@ -745,7 +756,7 @@ final class SetupPage {
         if (d != null && kind != Chip.NORMAL) { d = d.mutate(); d.setTint(ink); }
         ic.setImageDrawable(d);
         c.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
-        TextView t = PUi.text(a, text, 14, R.color.pn_text, kind == Chip.NORMAL ? 600 : 700);
+        TextView t = PUi.text(a, kind == Chip.NORMAL ? text : AppText.display(a, text.toString()), 14, R.color.pn_text, kind == Chip.NORMAL ? 600 : 700);
         t.setTextColor(ink);
         LinearLayout.LayoutParams tl = PUi.wrap();
         tl.setMarginStart(PUi.dp(a, 8));
@@ -776,11 +787,12 @@ final class SetupPage {
         tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         Icons.tile(tile, icon);
         c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 44), PUi.dp(a, 44)));
-        PUi.add(c, PUi.text(a, title, 16, R.color.pn_text, 700), 10);
-        PUi.add(c, PUi.text(a, line, 13, R.color.pn_text_2, 400), 2);
+        String shownTitle = AppText.display(a, title), shownLine = AppText.display(a, line);
+        PUi.add(c, PUi.text(a, shownTitle, 16, R.color.pn_text, 700), 10);
+        PUi.add(c, PUi.text(a, shownLine, 13, R.color.pn_text_2, 400), 2);
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(title + ", " + line);
+        c.setContentDescription(shownTitle + ", " + shownLine);
         c.setOnClickListener(Haptics.on(Haptics.Word.TICK, l));
         c.setTag("choice:" + title);
         return c;
@@ -799,7 +811,7 @@ final class SetupPage {
         ic.setImageDrawable(d);
         ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         c.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
-        TextView t = PUi.text(a, text, 14, R.color.pn_accent, 700);
+        TextView t = PUi.text(a, AppText.display(a, text), 14, R.color.pn_accent, 700);
         LinearLayout.LayoutParams tl = PUi.wrap();
         tl.setMarginStart(PUi.dp(a, 8));
         c.addView(t, tl);
@@ -818,7 +830,7 @@ final class SetupPage {
     }
 
     private static View main(Activity a, String text, String icon, View.OnClickListener l) {
-        Button b = PUi.button(a, text, PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, l));
+        Button b = PUi.button(a, AppText.display(a, text), PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, l));
         Drawable d = icon == null ? null : Icons.get(a, icon, Icons.Ink.ON_BANANA);
         if (d != null) { b.setCompoundDrawablesRelativeWithIntrinsicBounds(d, null, null, null); b.setCompoundDrawablePadding(PUi.dp(a, 8)); }
         b.setTag("main:" + text);
@@ -826,13 +838,13 @@ final class SetupPage {
     }
 
     private static View quiet(Activity a, String text, View.OnClickListener l) {
-        Button b = PUi.button(a, text, PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, l));
+        Button b = PUi.button(a, AppText.display(a, text), PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, l));
         b.setTag("quiet:" + text);
         return b;
     }
 
     private static View next(Activity a, Step s) {
-        Button b = PUi.button(a, "Continue", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
+        Button b = PUi.button(a, AppText.display(a, "Continue"), PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
             if (!SetupSteps.canGoOn(s, state(a))) { Haptics.play(v, Haptics.Word.REJECT); return; }
             go(a, SetupSteps.next(s));
         }));

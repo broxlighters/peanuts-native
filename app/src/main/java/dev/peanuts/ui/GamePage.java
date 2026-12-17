@@ -282,7 +282,7 @@ public final class GamePage {
         if (pr == null) return null;
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        Button b = PUi.button(a, pr.label, PUi.Kind.PRIMARY, Feel.heavy(v -> pr.run.run()));
+        Button b = PUi.button(a, AppText.display(a, pr.label), PUi.Kind.PRIMARY, Feel.heavy(v -> pr.run.run()));
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, pr.icon, R.color.pn_on_primary), null, null, null);
         b.setCompoundDrawablePadding(PUi.dp(a, 4));
         b.setGravity(Gravity.CENTER);
@@ -301,7 +301,7 @@ public final class GamePage {
 
     private static Button playButton(Activity a, Facts f) {
         playLabel = "Play";
-        Button b = PUi.button(a, "Play", PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
+        Button b = PUi.button(a, AppText.display(a, "Play"), PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.pn_on_primary), null, null, null);
         b.setCompoundDrawablePadding(PUi.dp(a, 4));
         b.setGravity(Gravity.CENTER);
@@ -758,7 +758,7 @@ public final class GamePage {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(upright ? 0 : PUi.dp(a, 12), upright ? PUi.dp(a, 8) : 0, PUi.dp(a, 4), 0);
-        TextView name = PUi.text(a, ar.label, 15, R.color.pn_text, 600);
+        TextView name = PUi.text(a, AppText.display(a, ar.label), 15, R.color.pn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(name);
@@ -771,7 +771,7 @@ public final class GamePage {
         t.addView(col, upright ? PUi.fill() : PUi.weight());
         t.setFocusable(true);
         t.setClickable(true);
-        t.setContentDescription(ar.label + (line == null || line.length() == 0 ? "" : ". " + line));
+        t.setContentDescription(AppText.display(a, ar.label) + (line == null || line.length() == 0 ? "" : ". " + line));
         t.setOnClickListener(Feel.row(v -> open(ar.key)));
         return t;
     }
@@ -850,7 +850,7 @@ public final class GamePage {
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(wide ? 0 : PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
-        TextView title = PUi.text(a, ar.label, wide ? 20 : 22, R.color.pn_text, 800);
+        TextView title = PUi.text(a, AppText.display(a, ar.label), wide ? 20 : 22, R.color.pn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
         if (!wide) {
@@ -1264,7 +1264,7 @@ public final class GamePage {
         if (played != null) e.rows.add(new CharSequence[] {"Played", played});   // a row: its bar between the time and the date is a span (PUi.joined)
         for (String k : shown)   // what a player looks at before a start (the others are a tile away): fits the screen
             if (k.equals(GameAreas.GRAPHICS) || k.equals(GameAreas.MODS) || k.equals(GameAreas.SAVES) || k.equals(GameAreas.OPTIONS) || k.equals(GameAreas.CONTROLS))
-                e.rows.add(new CharSequence[] {GameAreas.area(k).label, g.line(k)});
+                e.rows.add(new CharSequence[] {AppText.display(owner, GameAreas.area(k).label), g.line(k)});
         e.keys = keys(new String[] {"A", "Open"}, playKeyIf(), new String[] {"B", "Home"});
         show(e);
     }
@@ -1275,9 +1275,9 @@ public final class GamePage {
         Got g = got;
         GameAreas.Area ar = GameAreas.area(key);
         if (f == null || g == null || ar == null) return;
-        BottomScreen.Explain e = start("area:" + key + (key.equals(area) ? ":in" : ""), ar.icon, ar.label, f.name, ar.line);
+        BottomScreen.Explain e = start("area:" + key + (key.equals(area) ? ":in" : ""), ar.icon, AppText.display(owner, ar.label), f.name, AppText.display(owner, ar.line));
         e.rows = g.listed(key);
-        if (e.rows.isEmpty()) e.rows.add(new CharSequence[] {ar.label, g.line(key)});
+        if (e.rows.isEmpty()) e.rows.add(new CharSequence[] {AppText.display(owner, ar.label), g.line(key)});
         e.keys = key.equals(area) ? keys(playKeyIf(), new String[] {"B", "Back"}, new String[] {"L", ""}, new String[] {"R", "Areas"})
                 : keys(new String[] {"A", "Open"}, playKeyIf(), new String[] {"B", "Home"});
         show(e);
@@ -1315,7 +1315,7 @@ public final class GamePage {
         android.widget.Switch sw = toggle(row);
         String icon = GameAreas.icon(GameAreas.place(title, null, tileText(row)), title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
         String help = GameHelp.of(title);
-        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + ", " : "") + f.name, help != null ? help : "");
+        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? AppText.display(owner, ar.label) + ", " : "") + f.name, help != null ? help : "");
         if (sw != null) {
             e.on = sw.isChecked();
             e.flip = () -> { if (sw.isEnabled()) { sw.toggle(); explainRow(row, title, areaKey); } };

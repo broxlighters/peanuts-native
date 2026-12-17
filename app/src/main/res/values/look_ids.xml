@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="settings_identity" type="id" />
+    <item name="settings_value_identity" type="id" />
+    <item name="ui_language_resources" type="id" />
+    <item name="settings_cap_fps" type="id" />
+</resources>

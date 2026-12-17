@@ -67,7 +67,7 @@ public final class ThemePage extends Activity {
             watchFocus();
             return;
         }
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Theme", "The background, the colours and the look of every part. Games never change.", files(false)));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), LookText.text(this, R.string.look_theme), LookText.text(this, R.string.look_theme_subtitle), files(false)));
         View glassCard = glassRow(now);
         PUi.add(content, glassCard, 12);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
@@ -84,7 +84,7 @@ public final class ThemePage extends Activity {
             if (k.equals(now)) first = card;
         }
         PUi.add(content, grid, 12);
-        TextView hint = PUi.small(this, "A tap uses the theme at once; Custom opens its own page. Classic is the app's own look.");
+        TextView hint = PUi.small(this, LookText.text(this, R.string.look_theme_note));
         PUi.add(content, hint, 12);
         View glassRowView = glassCard instanceof ViewGroup && ((ViewGroup) glassCard).getChildCount() > 0 ? ((ViewGroup) glassCard).getChildAt(0) : glassCard;
         if (getIntent().getBooleanExtra("focus_glass", false)) {
@@ -133,7 +133,9 @@ public final class ThemePage extends Activity {
         card.setClipToOutline(true);
         card.setFocusable(true);
         card.setClickable(true);
-        card.setContentDescription(Themes.name(k) + (inUse ? ", in use" : ""));
+        String[] copy = LookText.themeCard(c, k);
+        String displayName = copy[0];
+        card.setContentDescription(inUse ? AppLanguage.resources(c).getString(R.string.look_theme_in_use, displayName) : displayName);
         Preview preview = new Preview(c, k);
         preview.setMinimumHeight(PUi.dp(c, 112));   // across: as tall as the words, at least this
         if (across) {   // the ready mark on the picture's corner, so the words keep their width
@@ -152,11 +154,11 @@ public final class ThemePage extends Activity {
         LinearLayout row = PUi.row(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(PUi.dp(c, 12), PUi.dp(c, across ? 0 : 9), PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 4 : 10));
-        TextView name = PUi.text(c, Themes.name(k), 15, R.color.pn_text, 700);
+        TextView name = PUi.text(c, displayName, 15, R.color.pn_text, 700);
         row.addView(name, PUi.weight());
         if (inUse && !across) row.addView(readyMark(c), new LinearLayout.LayoutParams(PUi.dp(c, 20), PUi.dp(c, 20)));
         words.addView(row);
-        TextView line = PUi.text(c, Themes.line(k), 12.5f, R.color.pn_text_2, 400);
+        TextView line = PUi.text(c, copy[1], 12.5f, R.color.pn_text_2, 400);
         line.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 0 : 12));
         words.addView(line);
         card.addView(words, across ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.35f)
@@ -208,7 +210,7 @@ public final class ThemePage extends Activity {
         LinearLayout card = PUi.listCard(c);
         boolean can = Themes.bends(now);
         boolean glassOn = can && (PeanutsPrefs.glassPanels(c) || (Themes.CUSTOM.equals(now) && "glass".equals(CustomTheme.panels(c))));
-        PUi.Setting row = new PUi.Setting(c, "", "Glass", null).toggle(c, glassOn, (b, on) -> {
+        PUi.Setting row = new PUi.Setting(c, "", LookText.text(c, R.string.look_glass), null).toggle(c, glassOn, (b, on) -> {
             PeanutsPrefs.glassPanels(c, on);
             if (Themes.CUSTOM.equals(Themes.current(c))) {
                 if (on) CustomTheme.panels(c, "glass");
@@ -216,8 +218,8 @@ public final class ThemePage extends Activity {
             }
             again(Themes.current(c), false, true);
         });
-        row.value(!can ? Themes.name(now) + " has no background for glass to bend."
-                : "Panels of clear glass that bend your theme's background, a gliding focus ring and soft springs.");
+        row.value(!can ? AppLanguage.resources(c).getString(R.string.look_glass_unavailable, LookText.theme(c, now))
+                : LookText.text(c, R.string.look_glass_description));
         if (!can) {
             row.toggle.setEnabled(false);
             row.view.setAlpha(0.6f);
@@ -255,7 +257,7 @@ public final class ThemePage extends Activity {
                     .putExtra(Intent.EXTRA_TITLE, "Peanuts Custom theme.zip");
             pick(i, REQ_EXPORT);
         }));
-        r.addView(fileButton(in, "pack_in", "Import a theme from a file", v ->
+        r.addView(fileButton(in, "pack_in", LookText.text(this, R.string.look_theme_import), v ->
                 pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/octet-stream"}), REQ_IMPORT)));
         return r;

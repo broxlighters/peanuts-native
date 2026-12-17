@@ -398,7 +398,7 @@ public final class PUi {
     }
 
     /** The back button of a page's header */
-    public static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, "Back", Kind.TONAL, l); }
+    public static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, LookText.text(c, R.string.look_back), Kind.TONAL, l); }
 
     // ---- Buttons ----
 

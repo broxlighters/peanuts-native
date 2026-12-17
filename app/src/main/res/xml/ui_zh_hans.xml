@@ -1,0 +1,679 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Existing launcher labels are also navigation keys. Translate only at display sites. -->
+<translations>
+    <text key="Home" value="主页" />
+    <text key="Settings" value="设置" />
+    <text key="App" value="应用" />
+    <text key="Library" value="游戏库" />
+    <text key="Console" value="主机" />
+    <text key="Graphics" value="图像" />
+    <text key="Controls" value="操控" />
+    <text key="Screens" value="屏幕" />
+    <text key="Users" value="用户" />
+    <text key="Help" value="帮助" />
+    <text key="About" value="关于" />
+    <text key="Developer" value="开发者" />
+    <text key="Look" value="外观" />
+    <text key="Feel" value="交互" />
+    <text key="Folders" value="文件夹" />
+    <text key="Builds" value="构建" />
+    <text key="PC" value="电脑" />
+    <text key="Space" value="存储空间" />
+    <text key="Play time" value="游玩时间" />
+    <text key="Keys and firmware" value="密钥与固件" />
+    <text key="Language" value="语言" />
+    <text key="Console language" value="主机语言" />
+    <text key="Phone's language" value="跟随设备语言" />
+    <text key="not a console language, so English (US)" value="主机不支持此语言，将使用英语（美国）" />
+    <text key="Keys, firmware, language and the clock" value="密钥、固件、语言和时钟" />
+    <text key="English (US)" value="英语（美国）" />
+    <text key="English (UK)" value="英语（英国）" />
+    <text key="Japanese" value="日语" />
+    <text key="French" value="法语" />
+    <text key="French (Canada)" value="法语（加拿大）" />
+    <text key="German" value="德语" />
+    <text key="Italian" value="意大利语" />
+    <text key="Spanish (Spain)" value="西班牙语（西班牙）" />
+    <text key="Spanish (Latin America)" value="西班牙语（拉丁美洲）" />
+    <text key="Dutch" value="荷兰语" />
+    <text key="Portuguese" value="葡萄牙语" />
+    <text key="Portuguese (Brazil)" value="葡萄牙语（巴西）" />
+    <text key="Russian" value="俄语" />
+    <text key="Korean" value="韩语" />
+    <text key="Chinese (Simplified)" value="简体中文" />
+    <text key="Chinese (Traditional)" value="繁体中文" />
+    <text key="Polish" value="波兰语" />
+    <text key="Thai" value="泰语" />
+    <text key="Clock" value="时钟" />
+    <text key="Driver" value="驱动" />
+    <text key="Picture" value="画面" />
+    <text key="Speed" value="性能" />
+    <text key="Controllers" value="控制器" />
+    <text key="Touch" value="触控" />
+    <text key="In game" value="游戏内" />
+    <text key="Second screen" value="第二屏幕" />
+    <text key="Companion" value="副屏界面" />
+    <text key="TV" value="电视" />
+    <text key="Display" value="显示" />
+    <text key="Extras" value="其他" />
+    <text key="Pop-ups" value="弹窗" />
+    <text key="In-game panel" value="游戏内面板" />
+    <text key="Questions and logs" value="问答与日志" />
+    <text key="Checks" value="检查" />
+    <text key="Testing" value="测试" />
+    <text key="Updates" value="更新" />
+    <text key="Game folder" value="游戏文件夹" />
+    <text key="Update and DLC folder" value="更新与 DLC 文件夹" />
+    <text key="Build folder" value="构建文件夹" />
+    <text key="Frontend pictures" value="前端图片" />
+    <text key="Saves folder" value="存档文件夹" />
+    <text key="Frontend folder" value="前端文件夹" />
+    <text key="Add folder" value="添加文件夹" />
+    <text key="Rescan" value="重新扫描" />
+    <text key="Load NSP / XCI directly" value="直接读取 NSP / XCI" />
+    <text key="Free up space" value="释放空间" />
+    <text key="Storage" value="存储" />
+    <text key="Played" value="游玩时长" />
+    <text key="Only while charging" value="仅在充电时构建" />
+    <text key="Overnight" value="夜间构建" />
+    <text key="Ignore PCs" value="忽略电脑" />
+    <text key="Keys" value="密钥" />
+    <text key="Firmware" value="固件" />
+    <text key="Time of day" value="时间" />
+    <text key="GPU driver" value="GPU 驱动" />
+    <text key="Console mode" value="主机模式" />
+    <text key="Resolution" value="分辨率" />
+    <text key="Resolution scale" value="分辨率缩放" />
+    <text key="Upscaler" value="升频器" />
+    <text key="FSR sharpness" value="FSR 锐度" />
+    <text key="CRT filter" value="CRT 滤镜" />
+    <text key="CRT filter on the bottom screen" value="底屏 CRT 滤镜" />
+    <text key="Dynamic resolution" value="动态分辨率" />
+    <text key="Frame rate cap" value="帧率上限" />
+    <text key="Frame generation" value="帧生成" />
+    <text key="Use fast cores" value="使用高性能核心" />
+    <text key="Overlay" value="游戏内叠加层" />
+    <text key="On-screen controller" value="屏幕控制器" />
+    <text key="Controller: in-game panel" value="控制器：游戏内面板" />
+    <text key="Quick menu button" value="快捷菜单按钮" />
+    <text key="Bottom screen" value="底屏" />
+    <text key="Games without a companion" value="没有副屏界面的游戏" />
+    <text key="Swap screens" value="交换屏幕" />
+    <text key="Match main screen brightness" value="匹配主屏亮度" />
+    <text key="Companion beside the game" value="并排显示副屏界面" />
+    <text key="Companion on a TV" value="在电视上显示副屏界面" />
+    <text key="Dual-screen companions" value="双屏游戏伴侣" />
+    <text key="TV and monitors" value="电视与显示器" />
+    <text key="Screen rotation" value="屏幕旋转" />
+    <text key="Keep the screen on while preparing" value="准备游戏时保持屏幕常亮" />
+    <text key="Miis" value="Mii" />
+    <text key="amiibo" value="amiibo" />
+    <text key="amiibo pictures" value="amiibo 图片" />
+    <text key="Haptics" value="触感反馈" />
+    <text key="Motion" value="动效" />
+    <text key="Sounds" value="音效" />
+    <text key="Place in games" value="游戏内位置" />
+    <text key="Pop-up time" value="弹窗时长" />
+    <text key="Pop-up size" value="弹窗大小" />
+    <text key="Pop-ups at once" value="同时显示的弹窗数" />
+    <text key="Pop-up sound" value="弹窗声音" />
+    <text key="Mods tab" value="模组标签页" />
+    <text key="App update" value="应用更新" />
+    <text key="Check for updates" value="检查更新" />
+    <text key="Changelog" value="更新日志" />
+    <text key="Beta updates" value="测试版更新" />
+    <text key="Build kits" value="构建套件" />
+    <text key="Mod kits" value="模组套件" />
+    <text key="Smooth Experience" value="流畅体验" />
+    <text key="Start screen" value="启动画面" />
+    <text key="Preparing graphics notice" value="图形准备提示" />
+    <text key="Graphics driver notice" value="图形驱动提示" />
+    <text key="Play with other apps' sound" value="与其他应用同时播放声音" />
+    <text key="Readiness check" value="运行环境检查" />
+    <text key="Graphics self-test" value="图形自检" />
+    <text key="Questions and answers" value="常见问题" />
+    <text key="Share log" value="分享日志" />
+    <text key="Advanced" value="高级设置" />
+    <text key="Tester settings" value="测试者设置" />
+    <text key="ADB control (debug)" value="ADB 控制（调试）" />
+    <text key="Developer view" value="开发者视图" />
+    <text key="Search settings" value="搜索设置" />
+    <text key="Search every setting" value="搜索所有设置" />
+    <text key="Search" value="搜索" />
+    <text key="Find" value="查找" />
+    <text key="Find a game" value="查找游戏" />
+    <text key="Sort" value="排序" />
+    <text key="View" value="视图" />
+    <text key="Build all" value="全部构建" />
+    <text key="Build all that need it" value="构建所有待构建的游戏" />
+    <text key="FAQ" value="常见问题" />
+    <text key="Settings (X)" value="设置 (X)" />
+    <text key="Folders, builds and space" value="文件夹、构建和存储空间" />
+    <text key="Keys, firmware and the clock" value="密钥、固件和时钟" />
+    <text key="Driver, picture and speed" value="驱动、画面和性能" />
+    <text key="Buttons, touch and controller" value="按键、触控和控制器" />
+    <text key="Buttons, touch controls and the controller" value="按键、触控和控制器" />
+    <text key="Companion, TV and rotation" value="副屏界面、电视和屏幕旋转" />
+    <text key="Both screens, the companion, a TV, rotation, keeping the screen on" value="双屏、副屏界面、电视、旋转和常亮设置" />
+    <text key="Users, Miis and amiibo" value="用户、Mii 和 amiibo" />
+    <text key="Look, feel and updates" value="外观、交互和更新" />
+    <text key="Checks, log and answers" value="检查、日志和常见问题" />
+    <text key="Advanced and testing" value="高级选项与测试" />
+    <text key="The app, credits and licenses" value="应用信息、鸣谢和许可证" />
+    <text key="Game, update and DLC folders, builds, space and play time" value="游戏、更新和 DLC 文件夹、构建、存储空间与游玩时长" />
+    <text key="What games find on a console of their own: its keys, its firmware, its language and its clock." value="设置游戏使用的主机密钥、固件、语言和时钟。" />
+    <text key="GPU driver, picture and speed" value="GPU 驱动、画面和性能" />
+    <text key="What each screen shows, where the companion goes, and when the screen stays on." value="设置各屏幕的显示内容、副屏界面的位置和屏幕常亮条件。" />
+    <text key="Who plays, and the Miis and amiibo games can use." value="设置玩家以及游戏可使用的 Mii 和 amiibo。" />
+    <text key="How the app looks and feels, its pop-ups, its in-game panel, and its updates." value="设置应用外观、操作反馈、弹窗、游戏内面板和更新。" />
+    <text key="Checks for this device, the log, and answers to common questions." value="设备运行检查、日志和常见问题。" />
+    <text key="For testing and for adb. Leave these as they are unless you were asked to change one." value="测试和 ADB 选项。未经要求请保持原样。" />
+    <text key="The app, the games in it and the people who made it." value="关于应用、所含游戏和开发者。" />
+    <text key="Default" value="默认" />
+    <text key="System" value="系统" />
+    <text key="System default" value="跟随系统" />
+    <text key="The phone's clock" value="跟随设备时间" />
+    <text key="Each game's own" value="遵循游戏设置" />
+    <text key="Each game's own (most: Docked)" value="遵循游戏设置（多数为底座模式）" />
+    <text key="Handheld" value="掌机" />
+    <text key="Docked" value="底座模式" />
+    <text key="Phone 1080p" value="手机 1080p" />
+    <text key="Auto" value="自动" />
+    <text key="Off" value="关闭" />
+    <text key="On" value="开启" />
+    <text key="Not set" value="未设置" />
+    <text key="Landscape" value="横屏" />
+    <text key="Stats" value="性能数据" />
+    <text key="For my games" value="仅我的游戏" />
+    <text key="No PC has connected yet" value="尚无电脑连接" />
+    <text key="Game, pack and save folders" value="游戏、游戏包和存档所在的文件夹" />
+    <text key="Reads the folders again" value="重新扫描各个文件夹" />
+    <text key="A new build starts only while the phone charges" value="仅在设备充电时启动新的构建任务" />
+    <text key="Builds start from 23:00 to 7:00" value="构建任务仅在 23:00 至 7:00 启动" />
+    <text key="Delete original dumps of games already built" value="删除已构建游戏的原始转储文件" />
+    <text key="Remove leftovers and old files; never saves" value="清理残留和旧文件，保留存档" />
+    <text key="On: no .nup copy for NSP and XCI" value="已开启，直接读取 NSP 和 XCI，不创建 .nup 副本" />
+    <text key="Off: imports into a .nup copy" value="已关闭，导入时创建 .nup 副本" />
+    <text key="Needed to build a game (Build asks for them). Tap to pick the prod.keys from your own console." value="构建游戏需要主机密钥。点按此处选择本机的 prod.keys。" />
+    <text key="Used by games and companions. Missing characters in Android's fonts can prevent a game from starting." value="供游戏和副屏界面使用。Android 字体缺字时，游戏可能无法启动。" />
+    <text key="Firmware and keys should be the same version." value="固件和密钥的版本应当一致。" />
+    <text key="Reading the firmware…" value="正在读取固件…" />
+    <text key="Waiting for file access" value="等待文件访问权限" />
+    <text key="Firmware added" value="已添加固件" />
+    <text key="1x (the game's own)" value="1x（游戏原始分辨率）" />
+    <text key="The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start." value="设置游戏画面的渲染倍率。高于 1x 更清晰，也更占用资源；低于 1x 可减轻负载。下次启动时生效。" />
+    <text key="SGSR 1 (sharp, fast, one pass)" value="SGSR 1（清晰快速，单次处理）" />
+    <text key="Keeps the busiest threads off the small cores" value="让负载最高的线程避开低功耗核心" />
+    <text key="The same look on a game's companion screen" value="在游戏副屏界面上应用相同的滤镜" />
+    <text key="Not in this build" value="此版本未包含" />
+    <text key="No controller connected. Buttons, set-up, sticks and rumble for each one" value="尚未连接控制器。可分别设置各控制器的按键、摇杆和振动。" />
+    <text key="Layout, when it shows, size, opacity and vibration" value="设置布局、显示时机、大小、不透明度和振动" />
+    <text key="Home, or hold − and +" value="按 Home，或同时长按 − 和 +" />
+    <text key="Home, or hold − and + (half a second). By touch: swipe in from the left edge, or the right edge for the quick menu, or Back" value="按 Home 或同时长按 − 和 + 半秒。触屏时，从左侧向内滑动或按返回键打开面板，从右侧向内滑动打开快捷菜单。" />
+    <text key="Not set: hold Home (on the AYN Thor: Back) for the quick menu" value="尚未设置。长按 Home（AYN Thor 上为返回键）可打开快捷菜单。" />
+    <text key="Open the in-game panel with a controller" value="用控制器打开游戏内面板" />
+    <text key="TV connected" value="已连接电视" />
+    <text key="Choose a screen to go to its settings." value="点按屏幕可打开对应设置。" />
+    <text key="Phone" value="手机" />
+    <text key="Tablet" value="平板" />
+    <text key="Foldable" value="折叠屏设备" />
+    <text key="Two screens" value="双屏设备" />
+    <text key="Game" value="游戏" />
+    <text key="No TV" value="未连接电视" />
+    <text key="With a controller connected, the game shares the screen with its companion. Without one, the game has the whole screen and Companion in the in-game menu opens the companion over it." value="连接控制器后，游戏与副屏界面并排显示。未连接时游戏占满屏幕，可从游戏内面板打开副屏浮窗。" />
+    <text key="The game has the whole screen. Companion in the in-game menu opens its companion over it." value="游戏占满屏幕。可从游戏内面板打开副屏浮窗。" />
+    <text key="The companion's screen follows the main screen's brightness" value="副屏亮度随主屏调整" />
+    <text key="Pages made for one game that show on the second screen while you play, like its map or items. Install, update or remove them." value="管理游戏专属的副屏界面，例如地图或道具页面。可安装、更新或移除。" />
+    <text key="Pages made for one game that show beside it or from the in-game menu while you play, like its map or items. Install, update or remove them." value="管理游戏专属的副屏界面，例如地图或道具页面。可并排显示，也可从游戏内面板打开。" />
+    <text key="On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start." value="已开启，游戏在另一块屏幕启动，副屏界面显示在这里。点按可换回，下次启动时生效。" />
+    <text key="Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start." value="已关闭，游戏在本屏幕启动。使用外接上屏时可点按交换，下次启动时生效。" />
+    <text key="Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system." value="在电视或显示器上全屏启动游戏。点按可改为跟随系统。" />
+    <text key="System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead." value="跟随系统，由 Android 控制外接屏幕的显示。点按可改为在电视上启动游戏。" />
+    <text key="On: a second screen shows the game you are on, with Play and its page. Tap to leave that screen to Android." value="已开启，副屏显示当前游戏及启动入口。点按可交还 Android 管理。" />
+    <text key="Off: a second screen shows Android's own launcher while you are here. Tap to turn it on." value="已关闭，副屏显示 Android 桌面。点按可开启。" />
+    <text key="On: with a controller connected, the game shares this screen with its companion. Arrange screens in the in-game menu moves them." value="已开启，连接控制器时游戏与副屏界面并排显示。可在游戏内面板调整布局。" />
+    <text key="Off: the game keeps the whole screen; Companion in the in-game menu opens the companion over it." value="已关闭，游戏占满屏幕。可从游戏内面板打开副屏浮窗。" />
+    <text key="Play on the TV is on: the game goes to the TV, its companion stays on this device." value="已选择在电视上游玩，副屏界面保留在本机。" />
+    <text key="On: while you play on this device, a connected TV or monitor shows the companion." value="已开启，在本机游玩时，外接电视或显示器会显示副屏界面。" />
+    <text key="Off: the companion stays on this device." value="已关闭，副屏界面保留在本机。" />
+    <text key="Needs Bottom screen on." value="需要先开启底屏。" />
+    <text key="Android's own screen while you play. Tap for the game's live stats there." value="游玩时显示 Android 桌面。点按可改为显示游戏的实时性能数据。" />
+    <text key="Stats: frame rate, frame times, GPU, CPU, temperature, battery and the game's RAM while you play. A four-finger tap on the game hides or shows it. Tap for the game's cover instead." value="显示帧率、帧耗时、GPU、CPU、温度、电池和游戏内存。四指轻触游戏可切换显示，点按此处可改为显示游戏封面。" />
+    <text key="The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android." value="游玩时在副屏显示游戏封面。四指轻触游戏可切换显示，点按此处可交还 Android 管理。" />
+    <text key="Landscape: the game window stays horizontal on a phone" value="横屏，游戏窗口在手机上保持水平" />
+    <text key="While Home shows a game being prepared" value="主页显示游戏准备进度时保持亮屏" />
+    <text key="Who's playing?" value="谁在玩？" />
+    <text key="Add a user" value="添加用户" />
+    <text key="Change picture" value="更换头像" />
+    <text key="Rename" value="重命名" />
+    <text key="Show saves" value="查看存档" />
+    <text key="Playing now" value="当前玩家" />
+    <text key="No saves yet. Each game keeps a save for every user." value="暂无存档。每位用户在每款游戏中都有独立存档。" />
+    <text key="Asks when there are two or more users" value="有多个用户时询问" />
+    <text key="No Miis yet, shared by every user" value="暂无 Mii，由所有用户共享" />
+    <text key="Games find your amiibo on Peanuts' stand, from their next start. Off: they find none, as before." value="下次启动后，游戏可读取 Peanuts 底座上的 amiibo。关闭时游戏无法读取。" />
+    <text key="Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: Peanuts' own card, nothing downloaded." value="开启后，显示 amiibo 时会从 GitHub 的 AmiiboAPI 下载图片。关闭时使用内置卡片，不下载图片。" />
+    <text key="Off. Tap to follow the system's touch feedback setting again." value="已关闭，点按可恢复跟随系统触感反馈设置。" />
+    <text key="System: follows Android's touch feedback setting. Tap to turn the app's own haptics off." value="跟随 Android 的触感反馈设置。点按可关闭应用内振动。" />
+    <text key="Reduced: fades and progress only. Tap to follow the system's animation setting again." value="已减少动效，仅保留淡入淡出和进度动画。点按可恢复跟随系统。" />
+    <text key="System: follows Android's animation setting. Tap for reduced motion (fades and progress only)." value="跟随 Android 动画设置。点按可仅保留淡入淡出和进度动画。" />
+    <text key="On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent." value="已开启，导航、选择和启动时播放轻柔音效。系统触摸音效关闭或设备静音时不播放。" />
+    <text key="Off. Tap for soft sounds on each step, choice and Play, here and in the in-game menus." value="已关闭，点按可为应用和游戏内菜单开启轻柔操作音效。" />
+    <text key="Short messages over the game and in the app, like when the second screen hides or comes back." value="在应用和游戏画面上显示简短提示，例如副屏隐藏或恢复时。" />
+    <text key="Top center" value="顶部居中" />
+    <text key="Top left" value="左上角" />
+    <text key="Top right" value="右上角" />
+    <text key="Bottom left" value="左下角" />
+    <text key="Bottom center" value="底部居中" />
+    <text key="Bottom right" value="右下角" />
+    <text key="Small" value="小" />
+    <text key="Normal" value="标准" />
+    <text key="Large" value="大" />
+    <text key="Up to four" value="最多四个" />
+    <text key="Up to two" value="最多两个" />
+    <text key="One at a time" value="每次一个" />
+    <text key="The menus' soft open sound when a pop-up comes, while Sounds is on." value="开启音效时，弹窗出现会播放轻柔的菜单提示音。" />
+    <text key="Cheats and mods in the quick menu" value="在快捷菜单中显示金手指和模组" />
+    <text key="Also offer a new version on its first day, before it is a full release" value="新版本发布首日即可接收测试版更新" />
+    <text key="Off, nothing is downloaded" value="已关闭，不下载更新" />
+    <text key="On. A calm start and no notices over the game. Pick each part below." value="已开启，启动时隐藏日志，游戏中隐藏提示。可在下方分别设置。" />
+    <text key="Off. Turn it on for a start and play without logs and notices." value="已关闭。开启后可隐藏启动日志和游戏中的提示。" />
+    <text key="On, but nothing below is picked." value="已开启，尚未选择下方任何选项。" />
+    <text key="The game's cover and a peanut instead of log lines, until the game shows." value="启动时显示游戏封面和花生图案，隐藏日志。" />
+    <text key="No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment." value="后台准备图形时隐藏提示。首次运行时，部分画面可能会短暂缺失。" />
+    <text key="No notice when the graphics driver left out parts of the picture." value="图形驱动未绘制部分画面时隐藏提示。" />
+    <text key="On: music or a video keeps playing beside the game." value="已开启，游戏运行时继续播放音乐或视频。" />
+    <text key="Off: starting a game pauses music or a video." value="已关闭，启动游戏时暂停音乐或视频。" />
+    <text key="On: messages for testers and the in-game menu's tool words show. Tap to turn them off." value="已开启，显示测试信息和游戏内菜单的技术术语。点按可关闭。" />
+    <text key="Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them." value="已关闭，测试信息仅写入日志，游戏内菜单采用简明用语。点按可开启。" />
+    <text key="Can this phone run your games?" value="检查设备是否满足游戏运行要求" />
+    <text key="Needs no game" value="无需加载游戏" />
+    <text key="Building, playing, updating and what to try when something fails (opens the browser)" value="构建、游玩、更新和故障排查指南（在浏览器中打开）" />
+    <text key="The newest log" value="最近一次运行或构建的日志" />
+    <text key="Search every switch; each starts at Auto" value="搜索全部开关，默认均为自动" />
+    <text key="Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution" value="显示测试选项，包括高级分辨率、升频器和动态分辨率" />
+    <text key="Hidden: a game with Resolution choices shows just those" value="已隐藏，仅显示游戏支持的分辨率选项" />
+    <text key="Lets adb commands add games, start Prepare and install GPU drivers. Off: only you, in the app" value="允许通过 ADB 添加游戏、启动准备任务和安装 GPU 驱动。关闭时仅能在应用中操作。" />
+    <text key="Overview" value="概览" />
+    <text key="Credits" value="鸣谢" />
+    <text key="Licenses" value="许可证" />
+    <text key="Plays your own Switch games natively on this device." value="在此设备上原生运行自己的 Switch 游戏。" />
+    <text key="Website" value="官方网站" />
+    <text key="Peanuts cracked" value="捏开的花生" />
+    <text key="Last played" value="最近游玩" />
+    <text key="Name A&#8211;Z" value="名称 A&#8211;Z" />
+    <text key="Recently added" value="最近添加" />
+    <text key="Most recent first" value="最近游玩的排在前面" />
+    <text key="Newest in the library first" value="最新加入游戏库的排在前面" />
+    <text key="Most hours first" value="游玩时间最长的排在前面" />
+    <text key="Keep Ready, Build needed and Not supported yet apart" value="按就绪、待构建和暂不支持分组" />
+    <text key="All" value="全部" />
+    <text key="Building" value="构建中" />
+    <text key="Build needed" value="待构建" />
+    <text key="Ready" value="就绪" />
+    <text key="Not supported yet" value="暂不支持" />
+    <text key="Open Builds" value="查看构建" />
+    <text key="Each step, the queue and what stopped." value="查看各个步骤、队列和中断原因。" />
+    <text key="Show" value="显示" />
+    <text key="Hide" value="隐藏" />
+    <text key="Clear" value="清空" />
+    <text key="A game's name" value="游戏名称" />
+    <text key="No games yet" value="暂无游戏" />
+    <text key="No games found" value="没有找到游戏" />
+    <text key="Play" value="启动" />
+    <text key="Games" value="游戏" />
+    <text key="Folder" value="文件夹" />
+    <text key="File" value="文件" />
+    <text key="Welcome" value="欢迎" />
+    <text key="All set" value="设置完成" />
+    <text key="Set up" value="开始设置" />
+    <text key="Allow file access" value="允许访问文件" />
+    <text key="Add your keys" value="主机密钥" />
+    <text key="Add your firmware" value="主机固件" />
+    <text key="Where are your games?" value="游戏所在位置" />
+    <text key="Looking for your games" value="正在查找游戏" />
+    <text key="Your games are set up" value="游戏设置完成" />
+    <text key="Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games." value="只需四步即可开始使用。依次检查文件权限、主机密钥、固件和游戏文件夹。" />
+    <text key="Keys, firmware and folders stay on this device." value="密钥、固件和文件夹信息仅保留在本机。" />
+    <text key="The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once." value="应用需要读取本机或 SD 卡中的游戏和固件。Android 只会请求一次授权。" />
+    <text key="The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device." value="应用使用本机保存的主机密钥读取 NSP 和 XCI 文件。密钥仅保留在此设备上。" />
+    <text key="Games take their fonts from it, Miis their parts. The same version as your keys." value="固件包含游戏字体和 Mii 组件，版本应与密钥一致。" />
+    <text key="Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games." value="支持含有 NSP、NSZ、XCI、XCZ、.nup 文件或转储目录的文件夹。" />
+    <text key="File access allowed" value="已允许访问文件" />
+    <text key="Android opens its page for this app: turn the switch on, then come back here." value="请在 Android 设置页开启文件访问权限，然后返回此处。" />
+    <text key="Allow access" value="允许访问" />
+    <text key="Choose another file" value="选择其他文件" />
+    <text key="Choose another" value="重新选择" />
+    <text key="A folder" value="文件夹" />
+    <text key="Its NCA files, unpacked" value="已解压的 NCA 文件" />
+    <text key="A .zip file" value="ZIP 压缩包" />
+    <text key="As it comes" value="无需解压" />
+    <text key="Allow file access first" value="请先允许访问文件" />
+    <text key="Use Download" value="使用下载目录" />
+    <text key="Use the Games folder" value="使用 Games 文件夹" />
+    <text key="Make a Games folder" value="创建 Games 文件夹" />
+    <text key="Updates and DLC in a folder of their own? Add it too" value="单独设置更新与 DLC 文件夹" />
+    <text key="Add another update and DLC folder" value="添加其他更新与 DLC 文件夹" />
+    <text key="Continue" value="继续" />
+    <text key="Setting up Peanuts Native" value="正在设置 Peanuts Native" />
+    <text key="File access" value="文件访问" />
+    <text key="Later" value="稍后" />
+    <text key="Now" value="当前状态" />
+    <text key="Needed for" value="用于" />
+    <text key="Allowed" value="已允许" />
+    <text key="Not allowed yet" value="尚未允许" />
+    <text key="Not added yet" value="尚未添加" />
+    <text key="Your games" value="你的游戏" />
+    <text key="Game folders" value="游戏文件夹" />
+    <text key="Update and DLC folders" value="更新与 DLC 文件夹" />
+    <text key="Games found" value="找到的游戏" />
+    <text key="Choose" value="选择" />
+    <text key="Back" value="返回" />
+    <text key="Cancel" value="取消" />
+    <text key="Done" value="完成" />
+    <text key="OK" value="确定" />
+    <text key="Close" value="关闭" />
+    <text key="More" value="更多" />
+    <text key="Added" value="已添加" />
+    <text key="Missing" value="缺失" />
+    <text key="Playing" value="当前玩家" />
+    <text key="None connected" value="未连接" />
+    <text key="Frame rate" value="帧率" />
+    <text key="No saves yet" value="暂无存档" />
+    <text key="Remove user" value="移除用户" />
+    <text key="Up to 8, each with saves of their own" value="最多 8 位用户，每人都有独立存档" />
+    <text key="Asks when the app opens and before games from shortcuts" value="打开应用和从快捷方式启动游戏时询问" />
+    <text key="Ask when the app opens and before games from shortcuts or frontends" value="打开应用、从快捷方式或前端启动游戏时询问" />
+    <text key="Don't ask" value="不询问" />
+    <text key="Where the app finds your games, the space they take and the time you played." value="管理游戏文件夹、存储空间和游玩时长。" />
+    <text key="For every game. A game's own settings come first." value="适用于所有游戏，单个游戏的设置优先。" />
+    <text key="Graphics, for every game" value="图像 &#183; 全部游戏" />
+    <text key="Controls, for every game" value="操控 &#183; 全部游戏" />
+    <text key="The companion beside the game, a TV, rotation, keeping the screen on" value="同屏显示副屏界面、电视、屏幕旋转和保持亮屏" />
+    <text key="Readiness check, self-test, log and answers" value="设备检查、图像自检、日志和常见问题" />
+    <text key="Advanced, tester settings, adb and Developer view" value="高级设置、测试选项、ADB 和开发者视图" />
+    <text key="The app, its games, credits, licenses and Peanuts cracked" value="应用信息、游戏目录、鸣谢、许可证和敲开的花生数量" />
+    <text key="File gone" value="文件丢失" />
+    <text key="Wrong version" value="版本不匹配" />
+    <text key="Build stopped" value="构建已停止" />
+    <text key="in progress" value="进行中" />
+    <text key="Build" value="构建" />
+    <text key="Checking your games." value="正在检查游戏。" />
+    <text key="Every game is built and up to date with this app version." value="所有游戏均已构建，且与当前应用版本匹配。" />
+    <text key="Press for the next view, hold to choose" value="点按切换视图，长按选择布局" />
+    <text key="Not a prod.keys. Nothing was changed." value="文件格式不符，现有配置保持不变。" />
+    <text key="prod.keys added" value="已添加主机密钥" />
+    <text key="Choose prod.keys" value="选择密钥文件" />
+    <text key="Add your keys first: the firmware is read with them" value="读取固件前需要先配置密钥" />
+    <text key="Go to keys" value="返回密钥设置" />
+    <text key="Allow file access: the firmware is read then" value="允许文件访问后即可读取固件" />
+    <text key="Not read. Pick your own console's firmware, the same version as your keys" value="读取失败，请确认固件与密钥版本一致。" />
+    <text key="Add a folder" value="添加文件夹" />
+    <text key="Keys later: needed before your first build" value="已跳过密钥设置，首次构建前需完成" />
+    <text key="Firmware later: needed before your first build" value="已跳过固件设置，首次构建前需完成" />
+    <text key="Reading your games" value="读取游戏" />
+    <text key="Building a game" value="构建游戏" />
+    <text key="Four steps, about a minute. Everything can be changed later in Settings." value="共四步，约需一分钟。之后可在设置中更改。" />
+    <text key="Android lets an app read folders outside its own only with this access. The app reads the folders you add, and nothing leaves this device." value="Android 需要此权限才能读取应用目录以外的文件夹。添加的目录仅在此设备上读取。" />
+    <text key="An NSP or XCI file is locked with your console's keys. The app reads it with them on this device and never sends them anywhere." value="读取 NSP 或 XCI 时会用到主机密钥。密钥仅在本机使用。" />
+    <text key="Games take their fonts from your console's firmware, and Miis their parts. Without the fonts some games stop at their start." value="游戏字体和 Mii 组件来自主机固件。缺少字体可能导致部分游戏无法启动。" />
+    <text key="Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay." value="游戏目录可以位于本机或 SD 卡。移除目录不会删除文件。" />
+    <text key="Your games show on Home now. Anything here can be changed later in Settings." value="游戏会显示在主页。之后可在设置中修改这些选项。" />
+    <text key="No TV or monitor connected" value="未连接电视或显示器" />
+    <text key="System clock" value="系统时钟" />
+    <text key="Automatic" value="自动" />
+    <text key="Reverse landscape" value="反向横屏" />
+    <text key="Add your keys first in Settings › Console, then build." value="请先在“设置 → 主机”中完成密钥配置。" />
+    <text key="Add your firmware first in Settings › Console, then build." value="请先在“设置 → 主机”中完成固件配置。" />
+    <text key="Open settings" value="打开设置" />
+    <text key="Phone 720p" value="手机 720p" />
+    <text key="Top" value="上" />
+    <text key="Bottom" value="下" />
+    <text key="Automatic: the game window follows the phone" value="自动，游戏窗口随手机旋转" />
+    <text key="Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This phone has none." value="本设备没有内置副屏，无法使用下屏、无副屏界面时的显示方式、交换屏幕和亮度同步选项。" />
+    <text key="While you play, the game is on the TV and its companion on this phone." value="游戏显示在电视上，副屏界面显示在本机上。" />
+    <text key="While you play, the game is on this phone and its companion on the TV." value="游戏显示在本机上，副屏界面显示在电视上。" />
+    <text key="Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This tablet has none." value="本设备没有内置副屏，无法使用下屏、无副屏界面时的显示方式、交换屏幕和亮度同步选项。" />
+    <text key="While you play, the game is on the TV and its companion on this tablet." value="游戏显示在电视上，副屏界面显示在本机上。" />
+    <text key="While you play, the game is on this tablet and its companion on the TV." value="游戏显示在本机上，副屏界面显示在电视上。" />
+    <text key="Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This foldable has none." value="本设备没有内置副屏，无法使用下屏、无副屏界面时的显示方式、交换屏幕和亮度同步选项。" />
+    <text key="While you play, the game is on the TV and its companion on this foldable." value="游戏显示在电视上，副屏界面显示在本机上。" />
+    <text key="While you play, the game is on this foldable and its companion on the TV." value="游戏显示在本机上，副屏界面显示在电视上。" />
+    <text key="Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This handheld has none." value="本设备没有内置副屏，无法使用下屏、无副屏界面时的显示方式、交换屏幕和亮度同步选项。" />
+    <text key="While you play, the game is on the TV and its companion on this handheld." value="游戏显示在电视上，副屏界面显示在本机上。" />
+    <text key="While you play, the game is on this handheld and its companion on the TV." value="游戏显示在本机上，副屏界面显示在电视上。" />
+    <text key="Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This device has none." value="本设备没有内置副屏，无法使用下屏、无副屏界面时的显示方式、交换屏幕和亮度同步选项。" />
+    <text key="While you play, the game is on the TV and its companion on this device." value="游戏显示在电视上，副屏界面显示在本机上。" />
+    <text key="While you play, the game is on this device and its companion on the TV." value="游戏显示在本机上，副屏界面显示在电视上。" />
+    <text key="While you play, the game is on the top screen and its companion on the bottom one." value="游戏显示在上屏，副屏界面显示在下屏。" />
+    <text key="While you play, the game is on the top screen and its companion on the TV." value="游戏显示在上屏，副屏界面显示在电视上。" />
+    <text key="While you play, the game is on the TV and its companion on the top screen. The bottom screen is off." value="游戏显示在电视上，副屏界面显示在上屏，下屏关闭。" />
+    <text key="While you play, the game is on the bottom screen and its companion on the top one." value="游戏显示在下屏，副屏界面显示在上屏。" />
+    <text key="While you play, the game is on the bottom screen and its companion on the TV." value="游戏显示在下屏，副屏界面显示在电视上。" />
+    <text key="While you play, the game is on the TV and its companion on the bottom screen. The top screen is off." value="游戏显示在电视上，副屏界面显示在下屏，上屏关闭。" />
+    <text key="Step 1" value="第 1 步" />
+    <text key="Step 2" value="第 2 步" />
+    <text key="Step 3" value="第 3 步" />
+    <text key="Step 4" value="第 4 步" />
+    <text key="Switch to" value="切换到" />
+    <text key="None" value="无" />
+    <text key="Find:" value="查找：" />
+    <text key="View:" value="视图：" />
+    <text key="Next" value="下一步" />
+    <text key="On &#183;" value="开启 &#183;" />
+    <text key="Off &#183;" value="关闭 &#183;" />
+    <text key="What is new in" value="更新内容" />
+    <text key="release app only" value="仅限正式版" />
+    <text key="No controller connected" value="未连接手柄" />
+    <text key="Game resolution" value="游戏分辨率" />
+    <text key="Handheld mode" value="掌机模式" />
+    <text key="No cap" value="不限制" />
+    <text key="Always" value="始终" />
+    <text key="Never" value="从不" />
+    <text key="Landscape only" value="仅横屏" />
+    <text key="Play on the TV" value="在电视上玩" />
+    <text key="Recommended" value="推荐" />
+    <text key="Custom" value="自定义" />
+    <text key="Experimental" value="实验性" />
+    <text key="More options" value="更多选项" />
+    <text key="Save" value="保存" />
+    <text key="Filter" value="筛选" />
+    <text key="Remove" value="移除" />
+    <text key="Select" value="选择" />
+    <text key="Currently playing" value="当前游玩" />
+    <text key="Game language" value="游戏语言" />
+    <text key="Game settings" value="游戏设置" />
+    <text key="Options" value="选项" />
+    <text key="Files" value="文件" />
+    <text key="Saves" value="存档" />
+    <text key="Mods &amp; Cheats" value="模组与金手指" />
+    <text key="General" value="常规" />
+    <text key="Profile" value="个人资料" />
+    <text key="Network" value="网络" />
+    <text key="Pictures" value="图片" />
+    <text key="Performance" value="性能" />
+    <text key="Information" value="信息" />
+    <text key="Details" value="详情" />
+    <text key="Game options" value="游戏选项" />
+    <text key="Peanuts Online" value="Peanuts 在线联机" />
+    <text key="Peanuts Local" value="Peanuts 本地联机" />
+    <text key="Open" value="打开" />
+    <text key="Build…" value="构建…" />
+    <text key="Rebuild…" value="重新构建…" />
+    <text key="Update…" value="更新…" />
+    <text key="Stop" value="停止" />
+    <text key="Resume" value="继续" />
+    <text key="Remove from queue" value="移出队列" />
+    <text key="Add to queue" value="加入队列" />
+    <text key="Rebuild" value="重新构建" />
+    <text key="Prepare" value="准备" />
+    <text key="Prepare again" value="重新准备" />
+    <text key="Build again" value="重新构建" />
+    <text key="App default" value="应用默认值" />
+    <text key="Pause" value="暂停" />
+    <text key="Game page" value="游戏详情" />
+    <text key="Open game page" value="打开游戏详情" />
+    <text key="Menu" value="菜单" />
+    <text key="Update" value="更新" />
+    <text key="Fix the saves folder" value="修复存档文件夹" />
+    <text key="Add to Home" value="添加到主页" />
+    <text key="Version" value="版本" />
+    <text key="Action" value="操作" />
+    <text key="How the game is drawn and how fast it runs. What is not set here follows Settings." value="调整画面和运行速度。未单独指定的选项使用全局设置。" />
+    <text key="Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start." value="管理本机添加的模组与金手指。金手指立即生效，模组在下次启动时生效。" />
+    <text key="The game's saves: back one up, bring one back, or give it to another user." value="备份、恢复存档或复制给其他用户。" />
+    <text key="The game's own switches and its language. Most apply from the next start." value="设置此游戏的选项和游戏语言。大多数选项下次启动时生效。" />
+    <text key="Rumble, buttons and motion for this game. What is not set here follows Settings." value="设置此游戏的振动、按键和体感。未单独指定的选项使用全局设置。" />
+    <text key="Your amiibo and every one this game uses: what each does here, the game's data on it, and Import." value="查看此游戏中 amiibo 的用途与数据，管理已导入的 amiibo。" />
+    <text key="The second screen's page made for this game, and what that screen shows while it runs." value="管理此游戏的副屏界面和游玩时的显示内容。" />
+    <text key="Makes the game from your files: the base, its update and DLC, where it goes and how long it takes." value="查看游戏本体、更新和 DLC 的构建位置与进度。" />
+    <text key="The game's files, its pack, its folders and its shortcut." value="管理游戏文件、构建包、文件夹和快捷方式。" />
+    <text key="Your play time, the newest log for a bug report, and the game's details." value="查看游戏详情、游玩时长和最近的日志。" />
+    <text key="Everything about playing this game over the internet: online play with Nextendo, who plays, and why it may be off." value="查看 Nextendo 在线联机、玩家和连接状态。" />
+    <text key="For testing and troubleshooting. Each switch starts at Auto." value="用于测试和排查问题。所有开关默认为自动。" />
+    <text key="Landscape (fixed)" value="横屏（固定方向）" />
+    <text key="Reverse landscape (fixed)" value="反向横屏（固定方向）" />
+    <text key="Landscape (fixed): the game window keeps one landscape side and never flips" value="固定横屏：游戏窗口不会随设备翻转。" />
+    <text key="Reverse landscape (fixed): the game window keeps the other landscape side and never flips" value="固定反向横屏：游戏窗口保持另一横屏方向。" />
+    <text key="Automatic: the game follows the phone's rotation, portrait too" value="自动：跟随设备旋转，支持竖屏。" />
+    <text key="Home, or hold − and + (half a second)" value="按 Home 或同时长按 − 和 + 半秒" />
+    <text key="Home button only" value="仅使用 Home 键" />
+    <text key="Hold − and + only (half a second)" value="仅同时长按 − 和 + 半秒" />
+    <text key="Softer" value="更柔和" />
+    <text key="Soft" value="柔和" />
+    <text key="Max" value="最高" />
+    <text key="Original" value="原始尺寸" />
+    <text key="Original (the game's own size)" value="原始尺寸（游戏自身分辨率）" />
+    <text key="The game's own" value="游戏自身设置" />
+    <text key="What is in the folder?" value="文件夹中包含哪些内容？" />
+    <text key="Updates and DLC" value="更新与 DLC" />
+    <text key="Frontend" value="前端" />
+    <text key="Add another" value="继续添加" />
+    <text key="The app needs All files access to read the games in these folders" value="读取这些文件夹中的游戏需要“所有文件访问权限”。" />
+    <text key="Make default" value="设为默认" />
+    <text key="Pick another" value="重新选择" />
+    <text key="Turn off" value="关闭" />
+    <text key="This folder is not there now (an SD card that is out, say). Its games come back when it is." value="文件夹暂时不可用，可能是 SD 卡已移除。恢复连接后游戏会重新出现。" />
+    <text key="Remove takes the folder off the list. The files in it stay where they are." value="移除只会从列表中取消此文件夹，其中的文件将保留。" />
+    <text key="Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay." value="关闭后会移除应用写入该文件夹的文件。游戏、构建和存档将保留。" />
+    <text key="Home button only. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back" value="仅使用 Home 键。从左边缘向内滑动或按返回键打开菜单，从右边缘向内滑动打开快捷菜单。" />
+    <text key="Hold − and + only (half a second). By touch: swipe in from the left edge, or the right edge for the quick menu, or Back" value="仅同时长按 − 和 + 半秒。从左边缘向内滑动或按返回键打开菜单，从右边缘向内滑动打开快捷菜单。" />
+    <text key="Off. By touch: swipe in from the left edge, or the right edge for the quick menu, or Back" value="关闭。从左边缘向内滑动或按返回键打开菜单，从右边缘向内滑动打开快捷菜单。" />
+    <text key="Scanlines" value="扫描线" />
+    <text key="CRT (scanlines, mask, vignette)" value="CRT（扫描线、遮罩、暗角）" />
+    <text key="CRT" value="CRT" />
+    <text key="Curved CRT (as CRT, with a curved screen)" value="曲面 CRT（带曲面效果）" />
+    <text key="Curved CRT" value="曲面 CRT" />
+    <text key="Dot matrix (a handheld LCD's dots)" value="点阵（掌机 LCD 像素）" />
+    <text key="Dot matrix" value="点阵" />
+    <text key="LCD3x (an LCD's RGB subpixels)" value="LCD3x（LCD 的 RGB 子像素）" />
+    <text key="LCD3x" value="LCD3x" />
+    <text key="Nearest neighbor (fastest, blocky)" value="最近邻（速度快，有像素感）" />
+    <text key="Nearest neighbor" value="最近邻" />
+    <text key="Bilinear (fastest, softest)" value="双线性（速度快，画面柔和）" />
+    <text key="Bilinear" value="双线性" />
+    <text key="FSR 1 (sharp, fast; too bright on Qualcomm's driver in some games)" value="FSR 1（清晰快速，部分游戏使用高通驱动时过亮）" />
+    <text key="FSR 1" value="FSR 1" />
+    <text key="Native (sharpest, slowest)" value="原生（最清晰，速度最慢）" />
+    <text key="Native" value="原生" />
+    <text key="SGSR 1" value="SGSR 1" />
+    <text key="Phone 1440p (2560x1440)" value="手机 1440p (2560x1440)" />
+    <text key="Phone 1080p (1920x1080)" value="手机 1080p (1920x1080)" />
+    <text key="Phone 720p (1280x720)" value="手机 720p (1280x720)" />
+    <text key="Phone 540p (960x540)" value="手机 540p (960x540)" />
+    <text key="Phone 480p (848x480)" value="手机 480p (848x480)" />
+    <text key="NSP, NSZ, XCI, XCZ, .nup files and dump folders" value="NSP、NSZ、XCI、XCZ、.nup 文件和游戏目录" />
+    <text key="Pick a folder with your games" value="选择游戏文件夹" />
+    <text key="Matched to their games by title ID" value="按游戏 ID 匹配更新与 DLC" />
+    <text key="Pick a folder with updates or DLC" value="选择更新或 DLC 文件夹" />
+    <text key="Where new builds go, one folder for each game" value="新构建的存放位置，每款游戏一个目录" />
+    <text key="Pick a build folder" value="选择构建文件夹" />
+    <text key="Where every game's save goes, for a sync app such as Syncthing" value="存放各游戏的存档，便于通过 Syncthing 等应用同步" />
+    <text key="Pick the folder for your saves" value="选择存档文件夹" />
+    <text key="Covers and banners from ES-DE, Cocoon and the like" value="从 ES-DE、Cocoon 等前端读取封面和横幅" />
+    <text key="Pick your frontend's downloaded_media folder" value="选择前端的 downloaded_media 文件夹" />
+    <text key="Each game ready to play gets a small file here that frontends such as Cocoon list and start." value="为可启动的游戏创建供 Cocoon 等前端使用的启动文件。" />
+    <text key="Pick a folder your frontend lists games from" value="选择前端扫描游戏的文件夹" />
+    <text key="Turn off copies each game's save back into the app's storage, and asks about a game with two different saves. The saves in this folder stay." value="关闭后会将各游戏的存档复制回应用存储。如发现两份不同的存档，会询问保留哪一份。文件夹中的存档将保留。" />
+
+    <help key="Game folder" value="扫描此文件夹中的游戏并显示在主页上。移除文件夹只会将它从列表中移除，原文件仍会保留。" />
+    <help key="Update and DLC folder" value="按游戏 ID 匹配此目录中的更新和 DLC。移除目录不会删除文件。" />
+    <help key="Build folder" value="选择构建文件的存放位置。默认使用第一个文件夹，也可在游戏页面单独指定。" />
+    <help key="Frontend pictures" value="读取 ES-DE、Cocoon 等前端的封面和横幅。应用只读取此目录，也可为单个游戏另选图片。" />
+    <help key="Saves folder" value="每个游戏按 ID 分目录保存存档，便于同步。设置时会复制现有存档，遇到冲突会询问保留哪份。单独设置过目录的游戏仍用原目录。" />
+    <help key="Frontend folder" value="为已经可以运行的游戏创建前端启动文件。应用只维护自己创建的文件。" />
+    <help key="Add folder" value="选择目录用途后打开文件夹选择器，可连续添加本机或 SD 卡中的多个目录。" />
+    <help key="Folders" value="查看单个游戏的游戏文件、构建包和存档位置。" />
+    <help key="Rescan" value="重新读取目录，检查应用打开后新增或移除的游戏。" />
+    <help key="Load NSP / XCI directly" value="直接读取未压缩的 NSP 和 XCI，可节省副本占用的空间。原文件和密钥必须保留，NSZ 和 XCZ 仍会导入为 .nup。" />
+    <help key="Free up space" value="删除已构建游戏的原始文件。游戏仍可从构建包启动，但日后更新需要原文件。" />
+    <help key="Storage" value="查找并移除勾选的残留文件和过期文件，列表不含存档。" />
+    <help key="Played" value="仅统计游戏运行期间的时间，可在各游戏页面查看单独的游玩时长。" />
+    <help key="Only while charging" value="只在充电时启动新构建。拔掉电源后，正在运行的构建会继续，后续任务等待充电。" />
+    <help key="Overnight" value="只在晚上 11 点至次日早上 7 点启动新构建。已开始的任务可继续运行。" />
+    <help key="Ignore PCs" value="忽略通过 ADB 连接的电脑写入的构建信息。ADB 命令仍然有效。" />
+    <help key="Keys" value="主机密钥用于在本机读取游戏和固件文件。" />
+    <help key="Console language" value="选择所有游戏默认使用的语言和地区。单独为游戏设置的语言优先。此选项不影响应用界面语言。" />
+    <help key="Firmware" value="从文件夹或 ZIP 文件中读取固件，供游戏使用字体和 Mii 组件。" />
+    <help key="Time of day" value="设置游戏下次启动时使用的时钟。" />
+    <help key="GPU driver" value="选择游戏使用的 Vulkan 驱动，可使用系统驱动或已安装的其他驱动。" />
+    <help key="Console mode" value="底座模式最高 1080p，掌机模式最高 720p，负载较低。默认使用每款游戏自身的模式。" />
+    <help key="Resolution" value="设置支持分辨率选项的游戏的渲染尺寸。" />
+    <help key="Resolution scale" value="按指定倍率渲染画面。提高倍率可获得更清晰的画面，同时会增加负载。" />
+    <help key="Upscaler" value="将游戏画面放大至屏幕尺寸。FSR 和 SGSR 可增强清晰度。" />
+    <help key="FSR sharpness" value="控制 FSR 的锐化强度。数值越高，边缘越清晰，也可能出现过度锐化。" />
+    <help key="CRT filter" value="模拟 CRT 显示器的扫描线等效果。" />
+    <help key="CRT filter on the bottom screen" value="将相同的 CRT 滤镜应用到副屏界面。" />
+    <help key="Dynamic resolution" value="允许游戏在负载较高时降低渲染分辨率，帮助维持帧率。" />
+    <help key="Frame rate cap" value="限制游戏的最高帧率。降低上限可减少耗电和发热。" />
+    <help key="Frame generation" value="在游戏原有画面之间生成新帧，使动作更流畅。" />
+    <help key="Use fast cores" value="尽量让游戏中负载较高的线程在性能核心上运行。" />
+    <help key="Overlay" value="在画面上显示帧率等信息。点按可选择显示项目。" />
+    <help key="Controllers" value="为每位玩家配置手柄、按键映射、摇杆和振动。" />
+    <help key="On-screen controller" value="调整触屏按键的布局、显示条件、大小、透明度和振动。" />
+    <help key="Controller: in-game panel" value="按下指定按键打开游戏菜单，长按打开快捷菜单。也可从左侧或右侧边缘向内滑动。" />
+    <help key="Quick menu button" value="指定直接打开快捷菜单的按键。" />
+    <help key="Bottom screen" value="在副屏显示选中的游戏和启动按钮。关闭后由 Android 管理该屏幕。" />
+    <help key="Games without a companion" value="选择游戏没有专属副屏界面时，第二块屏幕显示的内容。" />
+    <help key="Swap screens" value="对调游戏和副屏界面的显示位置，下次启动游戏时生效。" />
+    <help key="Match main screen brightness" value="显示副屏界面时，让副屏跟随主屏亮度。" />
+    <help key="Dual-screen companions" value="管理每款游戏专用的副屏界面，例如地图和物品列表。" />
+    <help key="Companion beside the game" value="在单屏设备上连接手柄后并排显示游戏和副屏界面。可在游戏菜单中调整布局。未连接手柄时游戏全屏显示。" />
+    <help key="Companion on a TV" value="在本机玩游戏时，让外接电视或显示器显示副屏界面。" />
+    <help key="TV and monitors" value="选择让 Android 管理外接屏幕，或直接在电视上全屏运行游戏。" />
+    <help key="Screen rotation" value="选择游戏窗口的横屏方向或跟随设备自动旋转。" />
+    <help key="Keep the screen on while preparing" value="主页显示游戏准备进度时阻止屏幕自动熄灭。" />
+    <help key="Users" value="管理主机用户和默认玩家。每位用户拥有独立存档。" />
+    <help key="Miis" value="创建游戏可使用的 Mii 形象。" />
+    <help key="amiibo" value="允许游戏读取 Peanuts 虚拟底座上的 amiibo。" />
+    <help key="amiibo pictures" value="开启后，从 GitHub 上的 AmiiboAPI 下载需要显示的图片。关闭时只使用内置卡片。" />
+    <help key="Haptics" value="选择跟随 Android 的触感反馈设置或关闭应用内振动。" />
+    <help key="Motion" value="跟随系统动画设置，或仅保留淡入淡出和进度动效。" />
+    <help key="Sounds" value="为导航、选择和启动播放轻柔音效。设备静音或关闭系统触摸音效时不播放。" />
+    <help key="Pop-ups" value="在应用和游戏画面上显示简短的状态提示。" />
+    <help key="Place in games" value="选择游戏中弹窗出现的位置。" />
+    <help key="Pop-up time" value="设置弹窗停留时间。警告会多停留一半时间，启用 TalkBack 时遵循系统无障碍超时设置。" />
+    <help key="Pop-up size" value="调整弹窗文字和面板的大小。" />
+    <help key="Pop-ups at once" value="限制同时显示的弹窗数量，其他提示依次等待。" />
+    <help key="Pop-up sound" value="开启应用音效时，弹窗出现会播放提示音。" />
+    <help key="Mods tab" value="在快捷菜单中显示可用的金手指和模组。可在单个游戏的设置中隐藏。" />
+    <help key="App update" value="查看应用新版本的更新说明、下载和安装选项。" />
+    <help key="Check for updates" value="检查 GitHub 上是否有更新版本。" />
+    <help key="Beta updates" value="在发布首日即可获取预发布版本。" />
+    <help key="Changelog" value="查看当前版本的更新内容。首次读取后可离线查看。" />
+    <help key="Build kits" value="构建套件包含着色器清单和修复。提前下载后可离线构建。未签名的套件未经项目验证，仅在明确允许后使用。" />
+    <help key="Mod kits" value="使用模组套件适配当前游戏版本。开启下载后会检查套件更新，已安装的模组需要单独更新。" />
+    <help key="Smooth Experience" value="使用游戏封面和花生启动画面，并隐藏技术性提示。可逐项调整，完整信息仍保留在日志中。" />
+    <help key="Start screen" value="启动时显示封面和花生图案，隐藏滚动日志。" />
+    <help key="Preparing graphics notice" value="隐藏后台准备图形资源的提示。首次运行时部分画面可能会短暂缺失。" />
+    <help key="Graphics driver notice" value="隐藏驱动遗漏部分画面内容时的提示。" />
+    <help key="Play with other apps' sound" value="允许其他应用的音乐或视频在游戏启动后继续播放。" />
+    <help key="Readiness check" value="检查 Android 版本、内存、文件权限、GPU、驱动及游戏的运行要求。" />
+    <help key="Graphics self-test" value="无需运行游戏即可绘制测试画面并检查图像功能。" />
+    <help key="Questions and answers" value="在浏览器中打开常见问题和故障排查说明。" />
+    <help key="Share log" value="分享最近一次运行或构建日志，便于报告问题。" />
+    <help key="Advanced" value="按类别查看和搜索高级开关。默认值为自动，不写入覆盖配置。" />
+    <help key="Tester settings" value="在游戏设置中显示高级分辨率、放大算法和动态分辨率等测试选项。" />
+    <help key="ADB control (debug)" value="允许 ADB 命令添加游戏、启动准备任务和安装 GPU 驱动，仅在使用时开启。" />
+    <help key="Developer view" value="显示面向测试人员的提示和游戏内菜单中的技术术语。关闭时详细信息仍会记录在日志中。" />
+</translations>

@@ -44,6 +44,10 @@ import dev.peanuts.app.R;
 final class AboutPage {
     private AboutPage() {}
 
+    private static String cracked(Activity a, long n) {
+        return AppLanguage.chinese(a) ? "已敲开 " + number(n) + " 颗花生" : number(n) + " peanuts cracked";
+    }
+
     static final String[] TABS = {"Overview", "Games", "Credits", "Licenses"};
     private static int tab, filter;
 
@@ -51,7 +55,7 @@ final class AboutPage {
     static void fill(Activity a, LinearLayout col, boolean wide, CharSequence buildTag, Runnable update, Runnable faq) {
         LinearLayout body = new LinearLayout(a);
         body.setOrientation(LinearLayout.VERTICAL);
-        PUi.Segmented seg = new PUi.Segmented(a, TABS, tab, i -> {
+        PUi.Segmented seg = new PUi.Segmented(a, AppText.labels(a, TABS), tab, i -> {
             tab = i;
             Haptics.play(col, Haptics.Word.CLICK);
             render(a, body, wide, buildTag, update, faq);
@@ -106,15 +110,15 @@ final class AboutPage {
             tag.setTextIsSelectable(true);
             PUi.add(info, tag, 10, PUi.wrap());
         }
-        TextView what = PUi.body(a, "Plays your own Switch games natively on this device.");
+        TextView what = PUi.body(a, AppText.display(a, "Plays your own Switch games natively on this device."));
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
-        buttons.addView(PUi.button(a, "Check for updates", PUi.Kind.PRIMARY, v -> update.run()));
-        buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
+        buttons.addView(PUi.button(a, AppText.display(a, "Check for updates"), PUi.Kind.PRIMARY, v -> update.run()));
+        buttons.addView(PUi.button(a, AppText.display(a, "Website"), PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
         buttons.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
         buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
-        buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
+        buttons.addView(PUi.button(a, AppText.display(a, "Questions and answers"), PUi.Kind.TONAL, v -> faq.run()));
         PUi.add(info, buttons, 14);
         View cracked = crackedCard(a, wide);
         if (wide) {
@@ -148,11 +152,11 @@ final class AboutPage {
         count.setFontFeatureSettings("tnum");
         count.setGravity(Gravity.CENTER);
         PUi.add(card, count, 6, PUi.wrap());
-        TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.pn_text, 700);
+        TextView label = PUi.text(a, AppText.display(a, "Peanuts cracked"), 15, R.color.pn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
+        card.setContentDescription(cracked(a, Cracked.total(a)));
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(cracked(a, n)); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }

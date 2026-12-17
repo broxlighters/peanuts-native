@@ -368,10 +368,10 @@ public final class Library {
 
         Tools(Activity a, boolean dock) {
             this.dock = dock;
-            find = tool(a, dock, R.drawable.ic_search, "Find", "Find a game", Haptics.on(Haptics.Word.CLICK, v -> act(a, l -> l.findPressed(dock))));
-            sort = tool(a, dock, R.drawable.ic_sort, "Sort", "Sort", Haptics.on(Haptics.Word.CLICK, v -> act(a, Library::sortDialog)));
-            view = tool(a, dock, R.drawable.ic_sort, "View", "View", Haptics.on(Haptics.Word.CLICK, v -> act(a, l -> l.nextView(dock ? (View) v.getParent() : v))));   // the name shows under the button
-            buildAll = tool(a, dock, R.drawable.ic_build, "Build all", "Build all that need it", v -> act(a, Library::buildAllAsk));
+            find = tool(a, dock, R.drawable.ic_search, AppText.display(a, "Find"), AppText.display(a, "Find a game"), Haptics.on(Haptics.Word.CLICK, v -> act(a, l -> l.findPressed(dock))));
+            sort = tool(a, dock, R.drawable.ic_sort, AppText.display(a, "Sort"), AppText.display(a, "Sort"), Haptics.on(Haptics.Word.CLICK, v -> act(a, Library::sortDialog)));
+            view = tool(a, dock, R.drawable.ic_sort, AppText.display(a, "View"), AppText.display(a, "View"), Haptics.on(Haptics.Word.CLICK, v -> act(a, l -> l.nextView(dock ? (View) v.getParent() : v))));   // the name shows under the button
+            buildAll = tool(a, dock, R.drawable.ic_build, AppText.display(a, "Build all"), AppText.display(a, "Build all that need it"), v -> act(a, Library::buildAllAsk));
             findCaption = (TextView) ((ViewGroup) find).getChildAt(1);
             findCaption.setMaxWidth(PUi.dp(a, 88));
             findCaption.setEllipsize(TextUtils.TruncateAt.END);
@@ -399,12 +399,13 @@ public final class Library {
         void show(Activity a, String findText, int homeView, boolean[] on) {
             View[] all = {find, sort, view, buildAll};
             for (int i = 0; i < all.length; i++) all[i].setVisibility(on[i] ? View.VISIBLE : View.GONE);
-            findCaption.setText(findText.isEmpty() ? "Find" : findText);
+            findCaption.setText(findText.isEmpty() ? AppText.display(a, "Find") : findText);
             if (!dock) findCaption.setVisibility(findText.isEmpty() ? View.GONE : View.VISIBLE);   // the bar: Find's words beside its icon while it filters
-            press(find).setContentDescription(findText.isEmpty() ? "Find a game" : "Find: " + findText);
+            press(find).setContentDescription(findText.isEmpty() ? AppText.display(a, "Find a game") : AppText.display(a, "Find:") + " " + findText);
             Drawable d = CoverMarks.icon(a, HomeViews.ICONS[homeView], PUi.col(a, R.color.pn_text));
             if (d != null) viewIcon.setImageDrawable(d);
-            press(view).setContentDescription("View: " + HomeViews.NAMES[homeView] + ". Press for the next view, hold to choose");
+            press(view).setContentDescription(AppText.display(a, "View:") + " " + LookText.home(a, HomeViews.clamp(homeView))
+                    + ". " + AppText.display(a, "Press for the next view, hold to choose"));
         }
     }
 
@@ -1192,8 +1193,8 @@ public final class Library {
         if (buildAllRun != null) return;
         if (!PeanutsPrefs.hasKeys(a) || !PeanutsPrefs.hasFonts(a)) {
             Haptics.play(anchor(), Haptics.Word.REJECT);
-            new Sheet(a).setTitle("Build all").setMessage(!PeanutsPrefs.hasKeys(a) ? "Add your keys first in Settings › Console, then build." : "Add your firmware first in Settings › Console, then build.")
-                    .setPositiveButton("OK", null).show();
+            new Sheet(a).setTitle(AppText.display(a, "Build all")).setMessage(AppText.display(a, !PeanutsPrefs.hasKeys(a) ? "Add your keys first in Settings › Console, then build." : "Add your firmware first in Settings › Console, then build."))
+                    .setPositiveButton(AppText.display(a, "OK"), null).show();
             return;
         }
         // Only what the rows already hold here (the main thread): what reads files or settings (asksFirst, the packs) is read off it, with the sheet shown
@@ -1216,12 +1217,13 @@ public final class Library {
         // The sheet shows at once (it waited 400 ms, then said nothing of how far it was: the button seemed to hang), with Cancel. Each game whose pack this
         // app does not know yet is read (seconds each on an SD card); one known from Home's check or an earlier start (PackFits) is not read again
         Sheet.Body box = new Sheet.Body(a);
-        TextView what = box.text("Checking your games.");
+        boolean chinese = AppLanguage.chinese(a);
+        TextView what = box.text(AppText.display(a, "Checking your games."));
         ProgressBar bar = PUi.progress(a);
         bar.setIndeterminate(true);
         box.group(bar);
         Runnable stop = () -> { if (buildAllRun == run) buildAllRun = null; };   // Cancel or Back: the reading stops, nothing is asked
-        AlertDialog wait = PUi.sheet(a, "Build all", box).setNegativeButton("Cancel", (d, w) -> stop.run()).create();
+        AlertDialog wait = PUi.sheet(a, AppText.display(a, "Build all"), box).setNegativeButton(AppText.display(a, "Cancel"), (d, w) -> stop.run()).create();
         wait.setOnCancelListener(d -> stop.run());
         Runnable show = () -> { if (buildAllRun == run && !a.isFinishing() && !a.isDestroyed()) wait.show(); };
         UI.postDelayed(show, BUILD_ALL_SHEET_MS);
@@ -1245,7 +1247,8 @@ public final class Library {
                 int n = 0, total = unknown.size();
                 for (LibraryScanner.Title t : unknown) {
                     if (buildAllRun != run) return;
-                    String line = checkingText(n, total, t.name);
+                    String line = chinese ? "正在检查已构建的游戏 " + (n + 1) + " / " + total + (t.name == null || t.name.isEmpty() ? "" : "，" + t.name)
+                            : checkingText(n, total, t.name);
                     int done = n;
                     UI.post(() -> { what.setText(line); bar.setIndeterminate(false); bar.setMax(total); bar.setProgress(done); });
                     boolean fits = BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir);
@@ -1278,8 +1281,10 @@ public final class Library {
     private void buildAllAnswer(List<LibraryScanner.Title> need, List<LibraryScanner.Title> stale, List<String> asks) {
         String left = asks.isEmpty() ? "" : "\n\n" + names(asks) + (asks.size() == 1 ? " is" : " are") + " left out: " + (asks.size() == 1 ? "its" : "their")
                 + " page asks first, for a file that is gone, an untested game version or an import again.";
+        boolean zh = AppLanguage.chinese(a);
+        if (zh && !asks.isEmpty()) left = "\n\n" + String.join("、", asks) + " 未加入队列。请进入游戏页面确认文件、版本或重新导入选项。";
         if (need.isEmpty() && stale.isEmpty()) {
-            new Sheet(a).setTitle("Build all").setMessage("Every game is built and up to date with this app version." + left).setPositiveButton("OK", null)
+            new Sheet(a).setTitle(AppText.display(a, "Build all")).setMessage(AppText.display(a, "Every game is built and up to date with this app version.") + left).setPositiveButton(AppText.display(a, "OK"), null)
                     .setOnDismissListener(d -> buildAllRun = null).show();
             return;
         }
@@ -1292,8 +1297,14 @@ public final class Library {
         if (!s.isEmpty()) m.append(m.length() > 0 ? " " : "").append(names(s)).append(s.size() == 1 ? " is built, but by an earlier app version, so part of its build is made again."
                 : " are built, but by an earlier app version, so part of each build is made again.");
         m.append(total == 1 ? "" : " They build one after the other.").append(" Before each one the queue waits while the phone is hot, the battery is low or a game runs.").append(left);
-        new Sheet(a).setTitle(total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
-                .setPositiveButton("Build all", (d, w) -> {
+        if (zh) {
+            m.setLength(0);
+            if (!n.isEmpty()) m.append(String.join("、", n)).append(" 需要构建。");
+            if (!s.isEmpty()) m.append(String.join("、", s)).append(" 由旧版应用构建，需要重新构建部分内容。");
+            m.append("队列将依次构建，设备过热、电量不足或游戏运行时会等待。").append(left);
+        }
+        new Sheet(a).setTitle(zh ? "构建 " + total + " 款游戏？" : total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
+                .setPositiveButton(AppText.display(a, "Build all"), (d, w) -> {
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
                     all.addAll(stale);
                     List<GameSheet.State> states = new ArrayList<>();
@@ -1301,12 +1312,12 @@ public final class Library {
                     int queued = startBuilds(states);   // all at once: one write of the queue, one redraw of Home (a refusal says why in its own dialog)
                     Haptics.play(anchor(), queued > 0 ? Haptics.Word.HEAVY : Haptics.Word.REJECT);
                     if (queued > 0) {
-                        Toasts.makeText(a, queued == 1 ? "1 game is in the build queue." : queued + " games are in the build queue.", Toast.LENGTH_LONG).show();
+                        Toasts.makeText(a, zh ? "已将 " + queued + " 款游戏加入构建队列。" : queued == 1 ? "1 game is in the build queue." : queued + " games are in the build queue.", Toast.LENGTH_LONG).show();
                         askNotify();
                         filter = BUILDING; focusGrid = true; animateNext = true; render();
                     }
                 })
-                .setNegativeButton("Cancel", null).setOnDismissListener(d -> buildAllRun = null).show();
+                .setNegativeButton(AppText.display(a, "Cancel"), null).setOnDismissListener(d -> buildAllRun = null).show();
     }
 
     /** "A", "A and B", "A, B and C" */
@@ -1464,19 +1475,19 @@ public final class Library {
         boolean any = !rows.isEmpty();
         tools(rows, any);
         LinearLayout chipRow = PUi.row(a);
-        if (chipsOn[ALL]) chip(chipRow, "All " + all, ALL);
+        if (chipsOn[ALL]) chip(chipRow, AppText.display(a, "All") + " " + all, ALL);
         if (building > 0) {
-            SpannableString s = new SpannableString("Building " + building);
-            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.pn_primary)), 9, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
+            SpannableString s = new SpannableString(AppText.display(a, "Building") + " " + building);
+            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.pn_primary)), s.length() - Integer.toString(building).length(), s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
             chip(chipRow, s, BUILDING);
         }
-        if (chipsOn[READY]) chip(chipRow, "Ready " + ready, READY);
-        if (chipsOn[BUILD]) chip(chipRow, "Build needed " + toBuild, BUILD);
+        if (chipsOn[READY]) chip(chipRow, AppText.display(a, "Ready") + " " + ready, READY);
+        if (chipsOn[BUILD]) chip(chipRow, AppText.display(a, "Build needed") + " " + toBuild, BUILD);
         if (chipsOn[NO_PROFILE]) chip(chipRow, a.getString(R.string.not_supported_yet) + " " + noProfile, NO_PROFILE);
         if (hidden > 0) {
             // Found in review: lets the player see and remove a confirmed-missing (or currently unreachable) game themselves, through upstream's
             // own "Game file gone → Remove" dialog, instead of this code ever deleting the record on its own
-            Button hideB = PUi.button(a, PUi.joined(hidden + " hidden", showHidden ? "Hide" : "Show"),
+            Button hideB = PUi.button(a, PUi.joined(AppLanguage.chinese(a) ? "已隐藏 " + hidden : hidden + " hidden", AppText.display(a, showHidden ? "Hide" : "Show")),
                     PUi.Kind.QUIET, v -> { Haptics.play(v, Haptics.Word.CLICK); showHidden = !showHidden; render(); });
             hideB.setOnKeyListener(shoulders);
             focusRing(hideB, Color.TRANSPARENT);
@@ -1522,10 +1533,12 @@ public final class Library {
         TextView note = null;   // the scan's line, or the empty library's: it fades in when the last rebuild did not have it
         if (scanning) {
             int n = PeanutsPrefs.roots(a).size();
-            note = PUi.add(box, PUi.small(a, "Looking in " + n + (n == 1 ? " folder…" : " folders…")), 8);
+            note = PUi.add(box, PUi.small(a, AppText.display(a, "Looking in " + n + (n == 1 ? " folder…" : " folders…"))), 8);
         } else if (rows.isEmpty() && pc == null) {
             List<String> dirs = PeanutsPrefs.gameDirs(a);
-            note = PUi.add(box, PUi.small(a, (dirs.size() == 1 ? "No games found in " + dirs.get(0) + ". Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there"
+            note = PUi.add(box, PUi.small(a, AppLanguage.chinese(a)
+                    ? (dirs.size() == 1 ? "在 " + dirs.get(0) : "在 " + dirs.size() + " 个游戏文件夹中") + " 没有找到游戏。可在“设置 → 游戏库”重新扫描。"
+                    : (dirs.size() == 1 ? "No games found in " + dirs.get(0) + ". Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there"
                     : "No games found in your " + dirs.size() + " game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them") + ", then Rescan (Settings › Library)."), 8);
         }
         if (note != null && !hadNote) Motion.fadeIn(note);
@@ -1543,11 +1556,11 @@ public final class Library {
             if (!buildCard) {   // upstream's own Prepare card stands for the build while it makes the shaders: Builds is a button of its own
                 LinearLayout open = PUi.row(a);
                 open.setGravity(Gravity.CENTER_VERTICAL);
-                Button ob = PUi.button(a, "Open Builds", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b != null ? b.titleId : null)));
+                Button ob = PUi.button(a, AppText.display(a, "Open Builds"), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b != null ? b.titleId : null)));
                 ob.setOnKeyListener(shoulders);
                 track(ob, "open_builds", null);
                 open.addView(ob, PUi.wrap());
-                TextView ol = PUi.small(a, "Each step, the queue and what stopped.");
+                TextView ol = PUi.small(a, AppText.display(a, "Each step, the queue and what stopped."));
                 ol.setPadding(PUi.dp(a, 12), 0, 0, 0);
                 open.addView(ol, PUi.weight());
                 PUi.add(box, open, 12);
@@ -1693,7 +1706,7 @@ public final class Library {
     private View pinnedTabs(int all, int building, int ready, int toBuild, int noProfile, boolean[] chipsOn) {
         LinearLayout row = PUi.row(a);
         int[] which = {ALL, BUILDING, READY, BUILD, NO_PROFILE};
-        CharSequence[] words = {"All " + all, "Building " + building, "Ready " + ready, "Build needed " + toBuild, a.getString(R.string.not_supported_yet) + " " + noProfile};
+        CharSequence[] words = {AppText.display(a, "All") + " " + all, AppText.display(a, "Building") + " " + building, AppText.display(a, "Ready") + " " + ready, AppText.display(a, "Build needed") + " " + toBuild, a.getString(R.string.not_supported_yet) + " " + noProfile};
         for (int i = 0; i < which.length; i++) {
             boolean shows = which[i] == BUILDING ? building > 0 : chipsOn[which[i]];
             if (!shows) continue;
@@ -1839,7 +1852,7 @@ public final class Library {
         wl.leftMargin = PUi.dp(a, 12);
         wl.rightMargin = PUi.dp(a, 8);
         c.addView(words, wl);
-        Button go = PUi.button(a, "Play", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
+        Button go = PUi.button(a, AppText.display(a, "Play"), PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
         go.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.pn_on_primary), null, null, null);
         go.setCompoundDrawablePadding(PUi.dp(a, 6));
         c.addView(go, PUi.wrap());
@@ -1850,7 +1863,7 @@ public final class Library {
     /** A cover's words for TalkBack with its place in the list, as the strip says it: "…, Grid, 3 of 12" */
     private String placed(Cover k) {
         Integer at = gridPos.get(k.r.id());
-        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + HomeViews.NAMES[view] + ", " + (at + 1) + " of " + showNow.size();
+        return at == null || showNow.isEmpty() ? k.description() : k.description() + ", " + LookText.home(a, view) + ", " + (at + 1) + " of " + showNow.size();
     }
 
 
@@ -1874,7 +1887,7 @@ public final class Library {
         tab.setBackground(PUi.ripple(a, PUi.round(Color.TRANSPARENT, PUi.dp(a, 12), 0, 0)));
         tab.setClickable(true);
         tab.setSelected(on);
-        tab.setContentDescription(label + (on ? ", tab, selected" : ", tab"));
+        tab.setContentDescription(label + (AppLanguage.chinese(a) ? (on ? "，标签页，已选中" : "，标签页") : (on ? ", tab, selected" : ", tab")));
         return tab;
     }
 
@@ -2027,7 +2040,8 @@ public final class Library {
         for (int i = 0; i < LibrarySort.MODES.length; i++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);
             rb.setId(View.generateViewId());
-            rb.setText(LibrarySort.HINTS[i] == null ? LibrarySort.LABELS[i] : PUi.joined(LibrarySort.LABELS[i], LibrarySort.HINTS[i]));
+            rb.setText(LibrarySort.HINTS[i] == null ? AppText.display(a, LibrarySort.LABELS[i])
+                    : PUi.joined(AppText.display(a, LibrarySort.LABELS[i]), AppText.display(a, LibrarySort.HINTS[i])));
             rb.setMinHeight(PUi.dp(a, 48));
             rb.setTag(LibrarySort.MODES[i]);
             g.addView(rb);
@@ -2035,7 +2049,7 @@ public final class Library {
         }
         wrap.group(g);
         android.widget.Switch apart = new android.widget.Switch(a);
-        apart.setText("Keep Ready, Build needed and Not supported yet apart");
+        apart.setText(AppText.display(a, "Keep Ready, Build needed and Not supported yet apart"));
         apart.setChecked(PeanutsPrefs.librarySortGrouped(a));
         apart.setMinHeight(PUi.dp(a, 48));
         wrap.group(apart);
@@ -2047,19 +2061,19 @@ public final class Library {
             animateNext = true; render();
         });
         apart.setOnCheckedChangeListener((x, on) -> { Haptics.play(x, Haptics.Word.CLICK); PeanutsPrefs.librarySortGrouped(a, on); animateNext = true; render(); });
-        PUi.sheet(a, "Sort", wrap).setPositiveButton("Done", null).show();
+        PUi.sheet(a, AppText.display(a, "Sort"), wrap).setPositiveButton(AppText.display(a, "Done"), null).show();
     }
 
     private void findDialog() {
         EditText e = new EditText(a);
-        e.setHint("A game's name");
+        e.setHint(AppText.display(a, "A game's name"));
         e.setText(find);
         e.setSingleLine(true);
         e.setSelection(find.length());
         Sheet.Body wrap = new Sheet.Body(a);
         wrap.group(e);
-        AlertDialog d = PUi.sheet(a, "Find", wrap).setPositiveButton("Find", (x, w) -> { find = e.getText().toString().trim(); animateNext = true; render(); })
-                .setNegativeButton("Cancel", null).setNeutralButton(find.isEmpty() ? null : "Clear", (x, w) -> { find = ""; animateNext = true; render(); }).create();
+        AlertDialog d = PUi.sheet(a, AppText.display(a, "Find"), wrap).setPositiveButton(AppText.display(a, "Find"), (x, w) -> { find = e.getText().toString().trim(); animateNext = true; render(); })
+                .setNegativeButton(AppText.display(a, "Cancel"), null).setNeutralButton(find.isEmpty() ? null : AppText.display(a, "Clear"), (x, w) -> { find = ""; animateNext = true; render(); }).create();
         e.setOnEditorActionListener((v, id, ev) -> { find = e.getText().toString().trim(); d.dismiss(); animateNext = true; render(); return true; });
         d.show();
         e.requestFocus();
@@ -2312,8 +2326,8 @@ public final class Library {
         LibraryScanner.VersionState vs = r.title != null ? r.title.versionState : r.directMissing() ? LibraryScanner.VersionState.FILE_GONE : LibraryScanner.VersionState.UNKNOWN;
         boolean fileGone = vs == LibraryScanner.VersionState.FILE_GONE, wrongVersion = vs == LibraryScanner.VersionState.UNSUPPORTED;
         String buildWords = fileGone ? "File gone" : wrongVersion ? "Wrong version" : "Build needed";
-        k.state = k.building ? (k.stopped || k.queueStopped ? "Build stopped" : k.queued ? queuedWords(k.qi) : PUi.joined("Building", k.ownBuild ? b.percent + " %" : "in progress"))
-                : st == READY ? "Ready" : st == BUILD ? buildWords : a.getString(R.string.not_supported_yet);
+        k.state = k.building ? (k.stopped || k.queueStopped ? AppText.display(a, "Build stopped") : k.queued ? queuedWords(k.qi) : PUi.joined(AppText.display(a, "Building"), k.ownBuild ? b.percent + " %" : AppText.display(a, "in progress")))
+                : st == READY ? AppText.display(a, "Ready") : st == BUILD ? AppText.display(a, buildWords) : a.getString(R.string.not_supported_yet);
         k.stateColor = k.building ? (k.stopped || k.queueStopped ? R.color.pn_danger : k.queued ? R.color.pn_text_2 : R.color.pn_accent)
                 : st == READY ? R.color.pn_text : st == BUILD ? (fileGone || wrongVersion ? R.color.pn_danger : R.color.pn_accent) : R.color.pn_danger;   // Ready reads by its green check
         // a newer update or new add-ons beside a built game's .nup (issue #120): the cover says so, and a tap asks before it takes them in ("Not now" asks no more for these)
@@ -2716,7 +2730,7 @@ public final class Library {
                 k.tap.run();
             }
             @Override public void hold(int i) { if (i >= 0 && i < ks.size()) ks.get(i).hold.run(); }
-            @Override public CharSequence describe(int i) { return i >= 0 && i < ks.size() ? ks.get(i).description() + ", " + HomeViews.NAMES[view] : ""; }
+            @Override public CharSequence describe(int i) { return i >= 0 && i < ks.size() ? ks.get(i).description() + ", " + LookText.home(a, view) : ""; }
         });
         made[0] = sh;
         shelf = sh;
@@ -3086,10 +3100,10 @@ public final class Library {
         LinearLayout c = new LinearLayout(a);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView t = PUi.body(a, "No game's name has “" + find + "”.");
+        TextView t = PUi.body(a, AppLanguage.chinese(a) ? "未找到名称包含“" + find + "”的游戏。" : "No game's name has “" + find + "”.");
         t.setGravity(Gravity.CENTER);
         c.addView(t, PUi.fill());
-        Button clear = PUi.button(a, "Clear", PUi.Kind.TONAL, v -> {
+        Button clear = PUi.button(a, AppText.display(a, "Clear"), PUi.Kind.TONAL, v -> {
             Haptics.play(v, Haptics.Word.CLICK);
             find = "";
             HomeDock d = HomeDock.of(frame());
@@ -3141,7 +3155,7 @@ public final class Library {
         int next = HomeViews.next(HomeViews.of(PeanutsPrefs.homeView(a)));
         PeanutsPrefs.homeView(a, HomeViews.KEYS[next]);
         glide();
-        HomeDock.toast(frame(), anchor, HomeViews.NAMES[next]);
+        HomeDock.toast(frame(), anchor, LookText.home(a, next));
     }
 
     /** A pinch's step: one column more (d 1) or fewer (d -1) in this view, kept; the covers glide to their new size. False at the view's end */
@@ -3176,7 +3190,7 @@ public final class Library {
         for (int i = 0; i < HomeViews.COUNT; i++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);
             rb.setId(View.generateViewId());
-            rb.setText(HomeViews.NAMES[i]);
+            rb.setText(LookText.home(a, i));
             rb.setMinHeight(PUi.dp(a, 48));
             rb.setTag(i);
             Drawable d = CoverMarks.icon(a, HomeViews.ICONS[i], PUi.col(a, R.color.pn_text));
@@ -3194,7 +3208,7 @@ public final class Library {
             if (after != null) after.run();
             if (dlg[0] != null) v.postDelayed(dlg[0]::dismiss, 160);
         });
-        dlg[0] = PUi.sheet(a, "Home view", wrap).setNegativeButton("Cancel", null).show();
+        dlg[0] = PUi.sheet(a, LookText.text(a, R.string.look_home), wrap).setNegativeButton(LookText.text(a, R.string.look_cancel), null).show();
     }
 
     /** The answer of BottomScreen.twoScreens may have changed (Bottom screen in Settings, the second screen off or on): Home is drawn again if it changed */
@@ -3668,7 +3682,7 @@ public final class Library {
                     right = null;
             }
         } else {
-            left = PUi.button(a, "Open Builds", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b.titleId)));
+            left = PUi.button(a, AppText.display(a, "Open Builds"), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, b.titleId)));
             right = PUi.button(a, "Stop", PUi.Kind.SOFT, v -> stopAsk(name).run());
         }
         PUi.add(c, PUi.pair(a, left, right), 14);

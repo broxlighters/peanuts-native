@@ -69,6 +69,18 @@ public final class SettingsSectionsJvmTest {
         eq("app/Extras", SettingsSections.place("Smooth Experience", "Library"));   // PEANUTS: Smooth Experience (dev.peanuts.smooth), built with Library's rows
         eq("app/Extras", SettingsSections.place("Start screen", "Library"));   // its parts right under it
         eq("app/Extras", SettingsSections.place("Play with other apps' sound", "Library"));   // PEANUTS: #819, built with Library's rows
+        for (String[] item : new String[][] {
+                {"app.haptics", "Haptics", "Feel"}, {"app.motion", "Motion", "Feel"},
+                {"app.sounds", "Sounds", "Feel"}, {"app.mix_audio", "Play with other apps' sound", "Extras"}}) {
+            String key = item[0], alias = item[1], group = item[2];
+            eq(key, SettingKeys.id(alias));
+            eq(alias, SettingKeys.alias(key));
+            eq("app/" + group, SettingsSections.find(" " + key.toUpperCase(java.util.Locale.ROOT) + " "));
+            eq("app/" + group, SettingsSections.find(alias));
+            eq(SettingsSections.place(alias, null).icon, SettingsSections.place(key, null).icon);
+            eq(SettingsSections.order(SettingsSections.section("app"), group, alias),
+                    SettingsSections.order(SettingsSections.section("app"), group, key));
+        }
         eq("audio", SettingsSections.place("Play with other apps' sound", null).icon);
         eq("developer/Testing", SettingsSections.place("Developer view", "Library"));
         eq("help/Questions and logs", SettingsSections.place("Questions and answers", "Updates"));

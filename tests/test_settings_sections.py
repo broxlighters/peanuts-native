@@ -35,6 +35,9 @@ def built_rows():
     lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
     rows += ROW.findall(between(lib, 'public static void add(Activity a, LinearLayout content)', 'private static CharSequence companionsValue'))
     rows += re.findall(r'LookText\.row\(a, "([^"]+)"', lib)
+    keys = (UI / 'SettingKeys.java').read_text(encoding='utf-8')
+    aliases = dict(re.findall(r'\{(\w+), "([^"]+)"\}', keys))
+    rows += [aliases[k] for k in re.findall(r'SettingsText\.(\w+)\.row\(a,', lib)]
     if 'card.addView(KitsUi.row(a))' in lib:   # Build kits: the row is built in its own file (an APK that downloads kits only)
         kits = (UI / 'KitsUi.java').read_text(encoding='utf-8')
         rows += ROW.findall(between(kits, 'static View row(Activity a) {', '\n    }\n'))

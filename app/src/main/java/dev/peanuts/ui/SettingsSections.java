@@ -243,8 +243,8 @@ public final class SettingsSections {
         for (Section s : ALL) if (s.label.equalsIgnoreCase(n) || s.key.equalsIgnoreCase(n)) return new Place(s, null, s.icon);
         for (Section s : ALL) for (Group g : s.groups) if (g.label.equalsIgnoreCase(n)) return new Place(s, g.label, s.icon);
         for (String[] h : HEADINGS) if (h[0].equalsIgnoreCase(n)) return new Place(section(h[1]), null, null);
-        if (SettingKeys.FRAME_RATE_CAP.equals(SettingKeys.id(n))) return place(SettingKeys.FRAME_RATE_CAP, null);
-        return null;
+        String key = SettingKeys.commandKey(n);
+        return key == null ? null : place(key, null);
     }
 
     /** Section labels for the control interface's error line */

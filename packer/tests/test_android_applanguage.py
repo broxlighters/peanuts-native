@@ -116,6 +116,23 @@ class Resources(unittest.TestCase):
         self.assertIn("row.setTag(R.id.settings_cap_fps, fps)", render)
         self.assertIn("row.setContentDescription(r.getString(R.string.setting_frame_rate_description", render)
 
+    def test_app_choices_have_both_values_help_and_accessible_text(self):
+        english = self.entries("values", "settings.xml")
+        self.assertEqual(english, self.entries("values-b+zh+Hans", "settings.xml"))
+        self.assertEqual(english["setting_choice_description"], ("string", [["%1$s", "%2$s"]]))
+        for choice, states in {
+                "haptics": ("system", "off"), "motion": ("system", "reduced"),
+                "sounds": ("off", "on"), "mix_audio": ("off", "on")}.items():
+            for suffix in ("title", "help", *states):
+                self.assertIn(f"setting_{choice}_{suffix}", english)
+        text = (UI / "SettingsText.java").read_text(encoding="utf-8")
+        self.assertIn("row.view.setTag(R.id.settings_identity, key)", text)
+        self.assertIn("row.view.setContentDescription(r.getString(R.string.setting_choice_description", text)
+        self.assertIn("row.view.setTag(R.id.settings_choice_value, id)", text)
+        look = (UI / "LookText.java").read_text(encoding="utf-8")
+        self.assertIn("choice.terms(en, row)", look)
+        self.assertIn("choice.terms(zh, row)", look)
+
     def test_zh_settings_and_main_entries(self):
         root = ET.parse(self.RES / "xml/ui_zh_hans.xml")
         def dictionary(tag):
@@ -128,21 +145,23 @@ class Resources(unittest.TestCase):
             return result
 
         labels, hints = dictionary("text"), dictionary("help")
+        migrated = {"Theme", "Home view", "App language", "Haptics", "Motion", "Sounds", "Play with other apps' sound"}
+        self.assertFalse(migrated & hints.keys())
         sections = (UI / "SettingsSections.java").read_text(encoding="utf-8")
         for regex in (r'new Section\("[^"]+", "([^"]+)"', r'new Group\("([^"]+)"', r'\br\("([^"]+)"'):
             keys = set(re.findall(regex, sections))
             self.assertTrue(keys)
-            self.assertFalse(keys - labels.keys() - {"Theme", "Home view", "App language"})
+            self.assertFalse(keys - labels.keys() - migrated)
         source = (UI / "SettingsHelp.java").read_text(encoding="utf-8")
         titles = set(re.findall(r'put\(m, "([^"]+)"', source))
-        self.assertEqual(titles - {"Theme", "Home view", "App language"}, hints.keys())
+        self.assertEqual(titles - migrated, hints.keys())
         names = (APP / "GameLanguage.java").read_text(encoding="utf-8").split("String[] NAMES = {", 1)[1].split("};", 1)[0]
         self.assertFalse(set(re.findall(r'"([^"]+)"', names)) - labels.keys())
         self.assertIn("Phone's language", labels)
         for key in ["Find", "Sort", "View", "Build all", "Settings", "FAQ", "Set up", "Continue"]:
             self.assertRegex(labels[key], "[一-鿿]", key)
 
-    def test_existing_strings_and_quick_menu(self):
+    def test_existing_strings_and_ingame_strings(self):
         self.assertEqual(self.entries("values", "strings.xml"), self.entries("values-b+zh+Hans", "strings.xml"))
         def keys(folder):
             return {x.get("name") for x in ET.parse(self.RES / folder / "peanuts_ingame.xml").findall("string")}

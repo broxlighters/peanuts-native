@@ -23,7 +23,7 @@ public final class AppText {
     private static final Pattern STEP = Pattern.compile("Step ([0-9]+) of ([0-9]+)");
     private static final Pattern FOUND = Pattern.compile("([0-9]+) games? found");
     // Separators in the launcher's original English values.
-    private static final char MIDDLE_DOT = '\u00b7';
+    private static final char MIDDLE_DOT = '·';
     private static final String SEPARATOR = " " + MIDDLE_DOT + " ";
     private static final Pattern OVERLAY = Pattern.compile("On" + SEPARATOR + "([0-9]+) of ([0-9]+) items");
     private static final Pattern SCANNING = Pattern.compile("Looking in ([0-9]+) folders?…");

@@ -35,6 +35,8 @@ public final class SettingsHelpJvmTest {
         eq("SGSR 1", SettingsHelp.of("Upscaler").deflt);
         eq("60 fps", SettingsHelp.of("Frame rate cap").deflt);
         eq(SettingsHelp.of("Frame rate cap"), SettingsHelp.of(SettingKeys.FRAME_RATE_CAP));
+        for (String key : new String[] {SettingKeys.HAPTICS, SettingKeys.MOTION, SettingKeys.SOUNDS, SettingKeys.MIX_AUDIO})
+            eq(SettingsHelp.of(SettingKeys.alias(key)), SettingsHelp.of(key));
         eq("System", SettingsHelp.of("GPU driver").deflt);
         eq("On", SettingsHelp.of("Bottom screen").deflt);
         eq("Off", SettingsHelp.of("Swap screens").deflt);

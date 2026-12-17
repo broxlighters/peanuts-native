@@ -349,7 +349,12 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   title of “Maximum frame rate” preserved both navigation commands, bilingual search, help and controller focus.
   Automatic game language and title metadata followed the device. An explicit Japanese choice stayed Japanese.
   Two Android 12 emulator input timeouts during concurrent runs did not recur in the isolated rerun.
-  After the repository move, the same Pocket FIT ran UI Lab built on `a5c78cca`. English, Simplified Chinese
-  and System default cold starts took 248, 250 and 246 ms. The 30 fps row kept focus through the language
-  switch. Exit records and the crash and event logs showed no crash or ANR over 693 seconds, including three
-  intentional restarts. All 30 Android 12 and 14 emulator checks passed on the migrated build.
+- 2026-12-17 (launcher language, [phase 2](../development/android/app-languages.md#migrate-one-setting)).
+  The App section uses Android resources for Haptics, Motion, Sounds and Play with other apps' sound.
+  On Android 12 and 14 emulators with SwiftShader, a launcher-only debug build based on `e3757a34` passed
+  134 checks per emulator in the final runs (43 s on Android 12 and 52 s on Android 14). Both languages
+  found all four rows. Selecting the audio result brought it into view. Changing languages preserved the
+  focused row, preferences and game language arguments. Temporary English titles also passed the navigation,
+  help, value and accessibility checks. The first Android 12 run timed out on the key that opens Settings.
+  The isolated rerun, renamed build and final build passed. The cause remains unknown. No crash was logged.
+  No game ran.

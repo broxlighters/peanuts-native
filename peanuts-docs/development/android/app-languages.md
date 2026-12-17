@@ -14,18 +14,19 @@ Those checks cover the launcher and the language arguments prepared for a game. 
 |---|---|
 | Language choice | [AppLanguage](../../../app/src/main/java/dev/peanuts/ui/AppLanguage.java) stores the choice in launcher preferences on Android 12 and 12L. Android 13 and later use `LocaleManager`. [AppLanguageCatalog](../../../app/src/main/java/dev/peanuts/ui/AppLanguageCatalog.java) reads `en` and `zh-Hans` from the [Android locale list](../../../app/src/main/res/xml/ui_locales.xml) for both the picker and the matching policy. |
 | System default | [AppLanguagePolicy](../../../app/src/main/java/dev/peanuts/ui/AppLanguagePolicy.java) scans the system language list in order. English is the fallback when none matches. An empty choice follows the system. |
-| Labels and search | [LookText](../../../app/src/main/java/dev/peanuts/ui/LookText.java) uses [Android resources](../../../app/src/main/res/values/look.xml) for the Look group and the global frame rate cap. [AppText](../../../app/src/main/java/dev/peanuts/ui/AppText.java) also looks up English labels and help in the [Simplified Chinese dictionary](../../../app/src/main/res/xml/ui_zh_hans.xml). Settings search indexes English and Chinese. |
+| Labels and search | [LookText](../../../app/src/main/java/dev/peanuts/ui/LookText.java) uses [Android resources](../../../app/src/main/res/values/look.xml) for the Look group and the global frame rate cap. [App settings](../../../app/src/main/res/values/settings.xml) cover the Feel group and audio sharing. [AppText](../../../app/src/main/java/dev/peanuts/ui/AppText.java) also looks up English labels and help in the [Simplified Chinese dictionary](../../../app/src/main/res/xml/ui_zh_hans.xml). Settings search indexes English and Chinese. |
 | Game language | [GameSettings.phoneTag](../../../app/src/main/java/dev/peanuts/app/GameSettings.java) reads the device locale through `AppLanguage.phoneTag`. [GameLanguage](../../../app/src/main/java/dev/peanuts/app/GameLanguage.java) honors the per-game choice, then **Console language**, then the device language. The game's supported languages still determine the final fallback. [GameMeta](../../../app/src/main/java/dev/peanuts/app/GameMeta.java) uses the device locale to select and cache title metadata. |
 
-Keep the [launcher and game language paths independent](../../reference/services.md#android-app-language-and-automatic-game-language).
-Leave the saved game preference, game files, native language mapping and build outputs alone. Translate text owned by the APK, including its
+Keep the language paths independent. Android can change the process default locale when the app language changes.
+When both game and console choices are automatic, use the actual system locale. Title metadata uses the device locale. Leave the saved game preference,
+game files, native language mapping and build outputs alone. Translate text owned by the APK, including its
 in-game panel. Preserve game content, user names, file paths, device names, environment variables and raw logs.
 
 ## Migration progress
 
-Phase 1 covers the locale list and Graphics › **Frame rate cap**. The setting has a stable identifier so
-a translator can change the title without breaking navigation, help, search or the controller's focus.
-For the remaining phases, migrate one complete setting at a time.
+Phase 1 covers the locale list and Graphics › **Frame rate cap**. Phase 2 is in progress. The three
+settings in App › Feel and the audio setting in App › Extras now use Android resources for the title,
+help, default, current value and accessible description. Migrate one complete setting at a time.
 
 | Phase | Scope | Evidence to move on |
 |---|---|---|
@@ -52,7 +53,8 @@ resolves to English today and should resolve to `zh-Hant` after registration. `z
 
 ### Migrate one setting
 
-Use the global frame rate cap as the reference implementation.
+Use the global frame rate cap and **Play with other apps' sound** as complete examples. Keep each setting's English
+command as an alias for its stable key.
 
 1. Give the row a stable key in [SettingKeys](../../../app/src/main/java/dev/peanuts/ui/SettingKeys.java).
    The cap uses `graphics.frame_rate_cap` and accepts the old command `Frame rate cap`.
@@ -69,8 +71,19 @@ Use the global frame rate cap as the reference implementation.
    the keyboard to make room for the results.
 4. Test with a temporary resource override that changes only the English title. Check the original command,
    the stable key and both search languages. Change the value, focus the row with the D-pad, then switch the
-   app language. Confirm that focus, the number and the localized description agree. Restore the normal
+   app language. Confirm that focus, the current value and the localized description agree. Restore the normal
    resources and repeat the build.
+
+For a setting with two states, use `SettingsText.Choice`. Bind the row to its key before Settings collects it.
+Pass the saved preference to `update` when the page opens and after a change. Search uses the current value's
+resource ID to look up that value in English and Simplified Chinese. The default stays separate from the current value.
+
+| English command | Stable key | Values for false and true |
+|---|---|---|
+| Haptics | `app.haptics` | System, Off |
+| Motion | `app.motion` | System, Reduced |
+| Sounds | `app.sounds` | Off, On |
+| Play with other apps' sound | `app.mix_audio` | Off, On |
 
 ## Adding Japanese after migration
 
@@ -84,8 +97,8 @@ resources. The last two are proposed translations for review.
 | `values-b+zh+Hant/` | `zh-Hant` | **應用程式語言** |
 | `values-ja/` | `ja` | **アプリの言語** |
 
-1. Create `values-ja/` in the main resources. Include the quick menu strings from
-   [peanuts_ingame.xml](../../../app/src/main/res/values/peanuts_ingame.xml).
+1. Create `values-ja/` in the main resources. Include the
+   [in-game strings](../../../app/src/main/res/values/peanuts_ingame.xml) in the same directory.
    Group strings by feature, for example `settings.xml`, `library.xml`, `dialogs.xml` and `help.xml`.
 2. Translate complete messages, preserving argument positions and types. Keep complete default English resources.
    In a test build, omit one Japanese entry and verify the English fallback. Restore it before review.
@@ -103,6 +116,7 @@ Run the existing checks from the repository root with Python and a JDK available
 ```sh
 python -m unittest packer.tests.test_android_applanguage packer.tests.test_android_gamelanguage
 python -m unittest tests.test_settings_search tests.test_settings_sections tests.test_settings_explain
+python -m unittest tests.test_ui_sounds packer.tests.test_android_audiofocus
 ```
 
 The [language tests](../../../packer/tests/test_android_applanguage.py) include the

@@ -109,9 +109,6 @@
     <text key="Miis" value="Mii" />
     <text key="amiibo" value="amiibo" />
     <text key="amiibo pictures" value="amiibo 图片" />
-    <text key="Haptics" value="触感反馈" />
-    <text key="Motion" value="动效" />
-    <text key="Sounds" value="音效" />
     <text key="Place in games" value="游戏内位置" />
     <text key="Pop-up time" value="弹窗时长" />
     <text key="Pop-up size" value="弹窗大小" />
@@ -128,7 +125,6 @@
     <text key="Start screen" value="启动画面" />
     <text key="Preparing graphics notice" value="图形准备提示" />
     <text key="Graphics driver notice" value="图形驱动提示" />
-    <text key="Play with other apps' sound" value="与其他应用同时播放声音" />
     <text key="Readiness check" value="运行环境检查" />
     <text key="Graphics self-test" value="图形自检" />
     <text key="Questions and answers" value="常见问题" />
@@ -253,12 +249,6 @@
     <text key="No Miis yet, shared by every user" value="暂无 Mii，由所有用户共享" />
     <text key="Games find your amiibo on Peanuts' stand, from their next start. Off: they find none, as before." value="下次启动后，游戏可读取 Peanuts 底座上的 amiibo。关闭时游戏无法读取。" />
     <text key="Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: Peanuts' own card, nothing downloaded." value="开启后，显示 amiibo 时会从 GitHub 的 AmiiboAPI 下载图片。关闭时使用内置卡片，不下载图片。" />
-    <text key="Off. Tap to follow the system's touch feedback setting again." value="已关闭，点按可恢复跟随系统触感反馈设置。" />
-    <text key="System: follows Android's touch feedback setting. Tap to turn the app's own haptics off." value="跟随 Android 的触感反馈设置。点按可关闭应用内振动。" />
-    <text key="Reduced: fades and progress only. Tap to follow the system's animation setting again." value="已减少动效，仅保留淡入淡出和进度动画。点按可恢复跟随系统。" />
-    <text key="System: follows Android's animation setting. Tap for reduced motion (fades and progress only)." value="跟随 Android 动画设置。点按可仅保留淡入淡出和进度动画。" />
-    <text key="On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent." value="已开启，导航、选择和启动时播放轻柔音效。系统触摸音效关闭或设备静音时不播放。" />
-    <text key="Off. Tap for soft sounds on each step, choice and Play, here and in the in-game menus." value="已关闭，点按可为应用和游戏内菜单开启轻柔操作音效。" />
     <text key="Short messages over the game and in the app, like when the second screen hides or comes back." value="在应用和游戏画面上显示简短提示，例如副屏隐藏或恢复时。" />
     <text key="Top center" value="顶部居中" />
     <text key="Top left" value="左上角" />
@@ -282,8 +272,6 @@
     <text key="The game's cover and a peanut instead of log lines, until the game shows." value="启动时显示游戏封面和花生图案，隐藏日志。" />
     <text key="No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment." value="后台准备图形时隐藏提示。首次运行时，部分画面可能会短暂缺失。" />
     <text key="No notice when the graphics driver left out parts of the picture." value="图形驱动未绘制部分画面时隐藏提示。" />
-    <text key="On: music or a video keeps playing beside the game." value="已开启，游戏运行时继续播放音乐或视频。" />
-    <text key="Off: starting a game pauses music or a video." value="已关闭，启动游戏时暂停音乐或视频。" />
     <text key="On: messages for testers and the in-game menu's tool words show. Tap to turn them off." value="已开启，显示测试信息和游戏内菜单的技术术语。点按可关闭。" />
     <text key="Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them." value="已关闭，测试信息仅写入日志，游戏内菜单采用简明用语。点按可开启。" />
     <text key="Can this phone run your games?" value="检查设备是否满足游戏运行要求" />
@@ -301,7 +289,7 @@
     <text key="Website" value="官方网站" />
     <text key="Peanuts cracked" value="捏开的花生" />
     <text key="Last played" value="最近游玩" />
-    <text key="Name A&#8211;Z" value="名称 A&#8211;Z" />
+    <text key="Name A–Z" value="名称 A–Z" />
     <text key="Recently added" value="最近添加" />
     <text key="Most recent first" value="最近游玩的排在前面" />
     <text key="Newest in the library first" value="最新加入游戏库的排在前面" />
@@ -387,8 +375,8 @@
     <text key="Don't ask" value="不询问" />
     <text key="Where the app finds your games, the space they take and the time you played." value="管理游戏文件夹、存储空间和游玩时长。" />
     <text key="For every game. A game's own settings come first." value="适用于所有游戏，单个游戏的设置优先。" />
-    <text key="Graphics, for every game" value="图像 &#183; 全部游戏" />
-    <text key="Controls, for every game" value="操控 &#183; 全部游戏" />
+    <text key="Graphics, for every game" value="图像 · 全部游戏" />
+    <text key="Controls, for every game" value="操控 · 全部游戏" />
     <text key="The companion beside the game, a TV, rotation, keeping the screen on" value="同屏显示副屏界面、电视、屏幕旋转和保持亮屏" />
     <text key="Readiness check, self-test, log and answers" value="设备检查、图像自检、日志和常见问题" />
     <text key="Advanced, tester settings, adb and Developer view" value="高级设置、测试选项、ADB 和开发者视图" />
@@ -460,8 +448,8 @@
     <text key="Find:" value="查找：" />
     <text key="View:" value="视图：" />
     <text key="Next" value="下一步" />
-    <text key="On &#183;" value="开启 &#183;" />
-    <text key="Off &#183;" value="关闭 &#183;" />
+    <text key="On ·" value="开启 ·" />
+    <text key="Off ·" value="关闭 ·" />
     <text key="What is new in" value="更新内容" />
     <text key="release app only" value="仅限正式版" />
     <text key="No controller connected" value="未连接手柄" />
@@ -647,9 +635,6 @@
     <help key="Miis" value="创建游戏可使用的 Mii 形象。" />
     <help key="amiibo" value="允许游戏读取 Peanuts 虚拟底座上的 amiibo。" />
     <help key="amiibo pictures" value="开启后，从 GitHub 上的 AmiiboAPI 下载需要显示的图片。关闭时只使用内置卡片。" />
-    <help key="Haptics" value="选择跟随 Android 的触感反馈设置或关闭应用内振动。" />
-    <help key="Motion" value="跟随系统动画设置，或仅保留淡入淡出和进度动效。" />
-    <help key="Sounds" value="为导航、选择和启动播放轻柔音效。设备静音或关闭系统触摸音效时不播放。" />
     <help key="Pop-ups" value="在应用和游戏画面上显示简短的状态提示。" />
     <help key="Place in games" value="选择游戏中弹窗出现的位置。" />
     <help key="Pop-up time" value="设置弹窗停留时间。警告会多停留一半时间，启用 TalkBack 时遵循系统无障碍超时设置。" />
@@ -667,7 +652,6 @@
     <help key="Start screen" value="启动时显示封面和花生图案，隐藏滚动日志。" />
     <help key="Preparing graphics notice" value="隐藏后台准备图形资源的提示。首次运行时部分画面可能会短暂缺失。" />
     <help key="Graphics driver notice" value="隐藏驱动遗漏部分画面内容时的提示。" />
-    <help key="Play with other apps' sound" value="允许其他应用的音乐或视频在游戏启动后继续播放。" />
     <help key="Readiness check" value="检查 Android 版本、内存、文件权限、GPU、驱动及游戏的运行要求。" />
     <help key="Graphics self-test" value="无需运行游戏即可绘制测试画面并检查图像功能。" />
     <help key="Questions and answers" value="在浏览器中打开常见问题和故障排查说明。" />

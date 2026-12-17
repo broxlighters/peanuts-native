@@ -15,6 +15,8 @@ final class LookText {
 
     static int titleId(String key) {
         key = SettingKeys.id(key);
+        SettingsText.Choice choice = SettingsText.choice(key);
+        if (choice != null) return choice.title;
         switch (key) {
             case HOME: return R.string.look_home;
             case THEME: return R.string.look_theme;
@@ -69,6 +71,8 @@ final class LookText {
         }
         key = SettingKeys.id(key);
         Resources r = AppLanguage.resources(c);
+        SettingsText.Choice choice = SettingsText.choice(key);
+        if (choice != null) return choice.help(r);
         switch (key) {
             case SettingKeys.FRAME_RATE_CAP: return SettingsText.capHelp(c);
             case HOME: return new SettingsHelp.Help(r.getString(R.string.look_home_help), r.getStringArray(R.array.look_home_options)[0]);
@@ -80,12 +84,15 @@ final class LookText {
 
     // Index both languages, independently of the current title. Existing help and English keywords stay searchable.
     static String search(Resources zh, String key, String section, String group, CharSequence value, View row, Resources en, String languages) {
+        key = SettingKeys.id(key);
         String alias = SettingKeys.alias(key);
         String previous = SettingsSearch.text(alias, section, group, value);
         String translated = AppText.search(zh, alias, section, group);
         if (!translated.isEmpty()) previous += " " + translated;
         if (SettingKeys.FRAME_RATE_CAP.equals(key))
             return previous + " " + SettingsText.capTerms(en, row) + " " + SettingsText.capTerms(zh, row);
+        SettingsText.Choice choice = SettingsText.choice(key);
+        if (choice != null) return previous + " " + choice.terms(en, row) + " " + choice.terms(zh, row);
         int id = titleId(key);
         if (id == 0) return previous;
         int description = HOME.equals(key) ? R.string.look_home_help : THEME.equals(key) ? R.string.look_theme_help : R.string.ui_language_hint;

@@ -510,8 +510,8 @@ public final class SettingsPage {
     public static boolean go(Activity a, String name) {
         SettingsSections.Place p = SettingsSections.find(name);
         if (p == null || a != owner || pane == null || !pane.isAttachedToWindow()) return false;
-        String key = SettingKeys.id(name.trim());
-        if (SettingKeys.FRAME_RATE_CAP.equals(key)) {
+        String key = SettingKeys.commandKey(name.trim());
+        if (key != null) {
             for (Map.Entry<View, Explained> entry : places.entrySet()) {
                 if (!key.equals(entry.getValue().title)) continue;
                 jump(entry.getKey());
@@ -572,7 +572,7 @@ public final class SettingsPage {
         row.setTag(R.id.settings_identity, key);
         LinearLayout column = (LinearLayout) ((LinearLayout) row).getChildAt(1);
         ((TextView) column.getChildAt(0)).setText(LookText.title(row.getContext(), key));
-        if (SettingKeys.FRAME_RATE_CAP.equals(key) || !AppLanguage.chinese(row.getContext())) return;
+        if (SettingKeys.commandKey(key) != null || !AppLanguage.chinese(row.getContext())) return;
         // Folder paths, chosen names and device names are data, even when they resemble a label.
         if (("Folders".equals(place.group) && !"Folders".equals(title) && !"Add folder".equals(title) && !"Rescan".equals(title))
                 || "Users".equals(title)) return;

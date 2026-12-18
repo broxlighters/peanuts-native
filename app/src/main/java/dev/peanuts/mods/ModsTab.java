@@ -439,7 +439,7 @@ public final class ModsTab {
         b.sw.setEnabled(!bad);
         if (b.field != null) { b.field.setEnabled(!bad); b.field.setFocusable(!bad); }
         b.row.setAlpha(bad ? 0.75f : 1f);
-        b.desc.setText(b.field != null && b.field.isFocused() ? FIELD_LINE : line(b));
+        b.desc.setText(b.field != null && b.field.isFocused() ? ui(b.desc.getContext(), R.string.menu_field) : line(b));
     }
 
     /** Refused or never run by the host, or given no key by the merge: no switch */
@@ -456,7 +456,6 @@ public final class ModsTab {
 
     // ---- A Value cheat's number (Part F) ----
 
-    static final String FIELD_LINE = "Left and right change the number, A types one.";
     private static final java.util.concurrent.ExecutorService IO = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     /**
@@ -518,7 +517,7 @@ public final class ModsTab {
         b.field.right = () -> step(s, b, 1);
         b.field.setOnClickListener(v -> type(s, b));
         b.field.setOnFocusChangeListener((v, has) -> {
-            b.desc.setText(has ? FIELD_LINE : line(b));
+            b.desc.setText(has ? ui(b.desc.getContext(), R.string.menu_field) : line(b));
             b.desc.setVisibility(has || b.row.isFocused() ? View.VISIBLE : View.GONE);
             if (has) inView(v);
         });

@@ -74,6 +74,7 @@ final class GameSettings {
         if (shown == null || !shown) return;
         LinearLayout card = Ui.add(content, Ui.card(a), 12);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+        card.setId(R.id.game_shader_card);
         card.addView(Ui.text(a, ui(a, R.string.game_shader_update_available), 15, R.color.pn_text, 700));
         TextView t = Ui.add(card, Ui.small(a, ui(a, R.string.game_optional_the_game_plays_as_it, a.getString(R.string.app_name))), 6);
         t.setTextSize(13);
@@ -146,6 +147,7 @@ final class GameSettings {
             // the card shows on Performance; on Game it is built off the page, so the rows it tags (Full vegetation) keep their Recommended / Changed tags
             LinearLayout card = Ui.add(perf ? content : new LinearLayout(a), Ui.card(a), 12);
             card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
+            card.setId(R.id.game_recommend_card);
             card.addView(Ui.text(a, ui(a, R.string.game_recommended_for_this_phone), 15, R.color.pn_text, 700));
             Ui.Segmented[] seg = new Ui.Segmented[1];
             seg[0] = Ui.add(card, new Ui.Segmented(a, new String[] {ui(a, R.string.label_recommended), ui(a, R.string.label_custom)}, 0, k -> {

@@ -364,11 +364,13 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   controller pages, builds, mods, updates, help and diagnostics now use localized Android resources for
   their fixed UI text. English and Simplified Chinese resource files keep matching keys and format arguments.
   Controls and actions that could change with translation use stable view IDs or state.
-  The release app was not installed or opened. The isolated debug package uses a fake pack engine and no
+  Testing used a separate debug package with a fake pack engine. It used no
   player game files or saves.
 
-  The app built successfully. Resource checks cover 3,298 entries. Android 12 and 14 emulators passed the
+  The app built successfully. Resource checks cover 3,306 entries. Android 12 and 14 emulators passed the
   language, search, page and relaunch probes. An isolated test package on an AYANEO Pocket FIT running
-  Android 14 passed 12 probes, including Chinese and English search, language switching, system-language
-  following and relaunch. The relevant test suite ran 550 tests with 2 skipped and no failures. No game was launched.
-  The physical-device run did not test gameplay or the second screen.
+  Android 14 passed all 14 probes. These included English and Chinese search, language switching,
+  following the system after relaunch, both menu layout labels and the overlay master switch. The master
+  enabled and disabled all 11 items in both languages. The first regression run covered 550 tests with
+  2 skipped. After the game menu and game card fixes, 129 targeted tests passed and 1 was skipped.
+  No game ran. Populated game pages and a physical second display remain untested.

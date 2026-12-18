@@ -8,4 +8,12 @@
     <item name="overlay_master" type="id" />
     <item name="overlay_item" type="id" />
     <item name="game_reset" type="id" />
+    <item name="game_recommend_card" type="id" />
+    <item name="game_shader_card" type="id" />
+    <item name="panel_handle" type="id" />
+    <item name="panel_pause_return" type="id" />
+    <item name="panel_heading" type="id" />
+    <item name="panel_next_start" type="id" />
+    <item name="panel_game_heading" type="id" />
+    <item name="panel_hide_in_quick" type="id" />
 </resources>

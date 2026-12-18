@@ -285,7 +285,7 @@ final class SidePanel extends FrameLayout {
             int k = i;
             boolean on = i == tab;
             TextView t = new TextView(act);
-            t.setText(TAB_NAMES[i]);
+            t.setText(dev.peanuts.ui.AppText.display(act, TAB_NAMES[i]));
             t.setGravity(Gravity.CENTER);
             t.setMaxLines(1);
             t.setIncludeFontPadding(false);
@@ -297,7 +297,7 @@ final class SidePanel extends FrameLayout {
             t.setSelected(on);
             t.setFocusable(true);
             t.setOnClickListener(v -> showTab(k));
-            t.setContentDescription(TAB_NAMES[i] + ui(act, R.string.screens_tab) + (i + 1) + ui(act, R.string.build_of) + TAB_NAMES.length + (on ? ui(act, R.string.screens_selected) : ""));
+            t.setContentDescription(t.getText() + ui(act, R.string.screens_tab) + (i + 1) + ui(act, R.string.build_of) + TAB_NAMES.length + (on ? ui(act, R.string.screens_selected) : ""));
             tabs.addView(t, new LinearLayout.LayoutParams(0, h, 1f));
         }
         TextView x = new TextView(act);
@@ -323,7 +323,7 @@ final class SidePanel extends FrameLayout {
         for (int i = 0; i < TAB_NAMES.length; i++) {
             TextView t = (TextView) tabs.getChildAt(i);
             int room = t.getWidth() - t.getPaddingLeft() - t.getPaddingRight();
-            float w = p.measureText(TAB_NAMES[i]);
+            float w = p.measureText(t.getText().toString());
             if (room > 0 && w > room) fit = Math.min(fit, 16 * room / w);
         }
         float size = Math.max(10, (float) Math.floor(fit * 2) / 2);
@@ -587,22 +587,25 @@ final class SidePanel extends FrameLayout {
 
     /** General: the panel's own look, Pause, Stop and Back to the game */
     private void general() {
-        note(ui(act, R.string.screens_the_game_runs_on_behind_this));
+        note(ui(act, R.string.screens_the_game_runs_on_behind_this)).setTag(R.id.panel_hide_in_quick, true);
         panelRows();
         if (!ModsPanel.shows()) cheatRows();   // PEANUTS: the cheat switches are in the Mods tab when it shows
 
         Button pause = new Button(act);   // the game suspended (clock, graphics, threads, audio) until a tap on the screen, or A / Start: GameActivity.pause
+        pause.setTag(R.id.panel_hide_in_quick, true);
         pause.setText(ui(act, R.string.screens_pause_the_game));
         pause.setOnClickListener(v -> { close(); if (act instanceof GameActivity) ((GameActivity) act).pause(); });
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         pl.topMargin = Math.round(24 * getResources().getDisplayMetrics().density);
         box.addView(pause, pl);
         android.widget.CheckBox ret = new android.widget.CheckBox(act);
+        ret.setId(R.id.panel_pause_return);
         ret.setText(ui(act, R.string.screens_pause_when_the_game_comes_back));
         ret.setChecked(Prefs.pauseOnReturn(act, game()));
         ret.setOnCheckedChangeListener((b, on) -> Prefs.pauseOnReturn(act, game(), on));
         box.addView(ret);
         Button stop = new Button(act);
+        stop.setTag(R.id.panel_hide_in_quick, true);
         stop.setText(ui(act, R.string.screens_stop_the_game_2));
         stop.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle(ui(act, R.string.screens_stop_the_game)).setMessage(ui(act, R.string.screens_the_game_ends_unsaved_progress_is))
                 .setPositiveButton(ui(act, R.string.label_stop), (d, w) -> { Native.note("stopped by the user"); ExitWatch.stopped(); dev.peanuts.online.OnlineBeat.end(act); /* PEANUTS: the online start's end to Nextendo */ dev.peanuts.launch.PlayTime.stopped(act); /* PEANUTS: the kill skips onDestroy, so the play time and Last run are written here */ if (act instanceof GameActivity) ((GameActivity) act).backToFrontend(); android.os.Process.killProcess(android.os.Process.myPid()); })
@@ -611,6 +614,7 @@ final class SidePanel extends FrameLayout {
         lp.topMargin = Math.round(24 * getResources().getDisplayMetrics().density);
         box.addView(stop, lp);
         Button done = new Button(act);
+        done.setTag(R.id.panel_hide_in_quick, true);
         done.setText(ui(act, R.string.screens_back_to_the_game));
         done.setOnClickListener(v -> close());
         box.addView(done, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -781,7 +785,7 @@ final class SidePanel extends FrameLayout {
 
     /** The panel itself: its size (width, row height) and its text size, for every game, applied at once */
     private void panelRows() {
-        head(ui(act, R.string.screens_panel));
+        head(ui(act, R.string.screens_panel)).setId(R.id.panel_heading);
         String[] what = {ui(act, R.string.screens_size), ui(act, R.string.screens_text_size)};
         int[] ids = {ID_SIZE, ID_TEXT}, cur = {Prefs.panelSize(act), Prefs.panelText(act)};
         for (int k = 0; k < 2; k++) {
@@ -807,7 +811,7 @@ final class SidePanel extends FrameLayout {
     private void nextStartRows() {
         if (!(act instanceof GameActivity)) return;
         GameActivity ga = (GameActivity) act;
-        head(ui(act, R.string.screens_next_start));
+        head(ui(act, R.string.screens_next_start)).setId(R.id.panel_next_start);
         Profile prof = Profile.of(game());
         if (prof != null && !prof.options.isEmpty()) {
             int place = 0;

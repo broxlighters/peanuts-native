@@ -1042,7 +1042,7 @@ public final class GameSheet {
         File root = title.companionRoot();
         String installed = companion == null ? null : CompanionPort.installedVersion(root, companion.packageName);
         boolean canInstall = companion != null && !companion.version.equals(installed);
-        PUi.Setting comp = new PUi.Setting(a, "🖥️", companion == null ? "Companion" : "Install the companion", null).value(companionLine());
+        PUi.Setting comp = new PUi.Setting(a, "🖥️", companion == null ? ui(a, R.string.label_companion) : ui(a, R.string.menu_companion), null).value(companionLine());
         if (canInstall) comp.toggle(a, installCompanion, (v, on) -> {
             Haptics.toggle(v, on);
             installCompanion = on;
@@ -1536,7 +1536,7 @@ public final class GameSheet {
     /** Help on a page of a game without a build: the build log */
     void helpArea(LinearLayout body) {
         LinearLayout list = PUi.add(body, PUi.listCard(a), 4);
-        PUi.Setting log = new PUi.Setting(a, "📨", "Share build log", Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, titleId, name, null, null)))
+        PUi.Setting log = new PUi.Setting(a, "📨", ui(a, R.string.build_share_build_log), Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, titleId, name, null, null)))
                 .value(ui(a, R.string.game_the_newest_build_of_this_game)).chevron(a);
         tile(log, "log");
         list.addView(log.view);

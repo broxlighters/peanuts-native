@@ -119,6 +119,19 @@ class Resources(unittest.TestCase):
         self.assertIn("reset.setId(R.id.game_reset)", (src / "app/GameSettings.java").read_text(encoding="utf-8"))
         self.assertIn("v.getId() == R.id.game_reset", (src / "ui/GamePage.java").read_text(encoding="utf-8"))
 
+    def test_game_controls_keep_their_identity_across_languages(self):
+        src = REPO / "app/src/main/java/dev/peanuts"
+        game = (src / "ui/GamePage.java").read_text(encoding="utf-8")
+        settings = (src / "app/GameSettings.java").read_text(encoding="utf-8")
+        for name in ("game_recommend_card", "game_shader_card"):
+            self.assertIn(f"card.setId(R.id.{name})", settings)
+            self.assertIn(f"card.getId() == R.id.{name}", game)
+        panel = (src / "app/InGamePanel.java").read_text(encoding="utf-8")
+        self.assertIn("it == quickRow", panel)
+        self.assertNotIn(".equals(it.title())", panel)
+        self.assertIn("v.getId() == R.id.panel_handle", panel)
+        self.assertIn("handle.setId(R.id.panel_handle)", (src / "app/GameActivity.java").read_text(encoding="utf-8"))
+
     def test_resource_keys_arrays_and_format_arguments(self):
         english = self.entries("values")
         self.assertEqual(english, self.entries("values-b+zh+Hans"))

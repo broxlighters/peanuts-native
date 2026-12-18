@@ -321,4 +321,12 @@
     <string name="menu_note_split">按主页键或返回键打开左侧游戏菜单，长按打开右侧快捷菜单。</string>
     <string name="menu_note_right">按主页键或返回键在右侧打开菜单并显示游戏选项，长按打开上次使用的标签页。</string>
     <string name="menu_note_bottom">按主页键或返回键在底屏打开菜单，顶屏继续全屏显示游戏。</string>
+    <string name="menu_arrange">排列屏幕</string>
+    <string name="menu_quick">快捷菜单</string>
+    <string name="menu_backup">备份存档</string>
+    <string name="menu_options">菜单设置</string>
+    <string name="menu_play_edition">使用此页面的设置启动游戏的 Switch 2 版本。</string>
+    <string name="menu_play_current">使用此页面的设置启动游戏。</string>
+    <string name="menu_companion">安装配套应用</string>
+    <string name="menu_field">按左右键调整数值，按 A 输入数值。</string>
 </resources>

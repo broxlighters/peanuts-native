@@ -5,7 +5,7 @@ language setting. This guide explains how to register a language and migrate lau
 
 ## Current behavior
 
-The launcher offers **System default**, **English** and **简体中文**. Phase 2 has migrated the fixed text
+The launcher offers **System default**, **English** and **简体中文**. Phase 2 adds resources for fixed text
 in first run, Home, library, game details, settings, dialogs, the quick menu, screen companion, users,
 themes, controllers, drivers, builds, updates, help and diagnostics. Android resources in English and
 Simplified Chinese have matching keys and numbered format arguments. Game names, file paths, device and
@@ -44,7 +44,7 @@ display separately from the empty launcher.
 | Phase | Scope | Evidence to move on |
 |---|---|---|
 | 1. Language selection and resources | The picker and policy use the Android locale list. The global frame rate cap uses resource IDs. | [Device and emulator results](../../project/status-log.md) cover upgrades, cold starts, a renamed English label and focus across a language change. |
-| 2. Complete the existing screens | Done for the fixed app text in the existing screens and paired English/Simplified Chinese resources. Player data, system prompts and technical identifiers remain unchanged. | Resource, source-wiring and regression tests pass. Verify the quick menu during gameplay and screen placement on a physical dual-screen companion. |
+| 2. Complete the existing screens | English and Simplified Chinese resources cover launcher screens, dialogs and game controls. Player data, system prompts and technical identifiers remain unchanged. | The launcher probes cover switching, search, focus and relaunch. Check the quick menu during play, populated game pages and screen placement on a physical dual-screen companion. |
 | 3. Add languages | Try Traditional Chinese (`zh-Hant`) and Japanese (`ja`) first. Further candidates are Korean (`ko`), Spanish (`es`), French (`fr`), German (`de`) and Brazilian Portuguese (`pt-BR`). | A new translation reaches migrated screens through locale registration and resources alone. Verify script matching and layout on both displays. |
 | 4. Maintain coverage | Automate the checks below and report gaps per language and module. | A missing string, a malformed placeholder and a new hardcoded label each produce an actionable finding in a test fixture. |
 

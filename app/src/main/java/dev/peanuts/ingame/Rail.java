@@ -329,7 +329,7 @@ public final class Rail {
             int h = itemHeight();
             for (int i = 0; i < names.length; i++) {
                 int k = i;
-                View item = item(iconOf(names[i]), ui(c, R.string.screens_tab_of, titleOf(names[i]), (i + 1), names.length));
+                View item = item(iconOf(names[i]), ui(c, R.string.screens_tab_of, dev.peanuts.ui.AppText.display(c, titleOf(names[i])), (i + 1), names.length));
                 item.setOnClickListener(v -> { if (this.show != null && (k != selected || onGame)) pick(k); });
                 items.add(item);
                 if (i == names.length - 1) {   // the menu's own settings, at the bottom of the rail
@@ -361,7 +361,7 @@ public final class Rail {
         paintIcons();
         for (int i = 0; i < items.size(); i++) items.get(i).setSelected(i == tab);
         if (!focused()) focusable(false);
-        title.setText(titleOf(tab >= 0 && tab < names.length ? names[tab] : ""));
+        title.setText(dev.peanuts.ui.AppText.display(c, titleOf(tab >= 0 && tab < names.length ? names[tab] : "")));
         if (tab >= 0 && tab < items.size()) moveBlock(items.get(tab), placed);
     }
 

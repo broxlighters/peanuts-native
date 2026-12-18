@@ -935,7 +935,7 @@ final class TouchControls extends View {
         ControlsDoc.Control c = editor.get(s);
         String title = name(c);
         dev.peanuts.ui.Sheet.Body body = new dev.peanuts.ui.Sheet.Body(getContext());
-        body.row(dev.peanuts.ui.Sheet.slider(getContext(), ui(TouchControls.this.getContext(), R.string.controls_opacity), OPACITY_NAMES, Float.isNaN(c.opacity) ? 0 : Math.round(c.opacity * 10), ui(TouchControls.this.getContext(), R.string.controls_as_the_others), "100 %",
+        body.row(dev.peanuts.ui.Sheet.slider(getContext(), ui(TouchControls.this.getContext(), R.string.controls_opacity), dev.peanuts.ui.AppText.labels(getContext(), OPACITY_NAMES), Float.isNaN(c.opacity) ? 0 : Math.round(c.opacity * 10), ui(TouchControls.this.getContext(), R.string.controls_as_the_others), "100 %",
                 k -> { if (editor.barOpen()) { editor.setOpacity(s, k == 0 ? Float.NaN : k / 10f); invalidate(); } }));
         body.note(ui(TouchControls.this.getContext(), R.string.controls_color, (c.color == null ? ui(TouchControls.this.getContext(), R.string.controls_as_the_others_2) : c.color)));
         android.app.AlertDialog sheet = new dev.peanuts.ui.Sheet(getContext()).setTitle(ui(TouchControls.this.getContext(), R.string.controls_look, title)).setView(body)

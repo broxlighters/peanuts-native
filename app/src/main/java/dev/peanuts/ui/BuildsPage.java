@@ -736,6 +736,7 @@ public final class BuildsPage {
     static void stopActions(Activity a, LinearLayout into, BuildHistory.Record r, LibraryScanner.Title t, boolean inArea) {
         Library lib = Library.now();
         List<View> main = new ArrayList<>();
+        boolean pageThere = false;
         String code = r.code == null ? "" : r.code;
         boolean nup = t != null && t.base != null && t.base.canReimport();
         if (t != null && lib != null && !r.mods) switch (code) {
@@ -756,7 +757,7 @@ public final class BuildsPage {
                     main.add(PUi.button(a, ui(a, R.string.home_add_a_dlc_folder), PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> LibraryFolders.pick(a, dev.peanuts.folders.FolderKinds.ADDONS, false))));
                 else if (nup && GameSheet.dlcFound(t))
                     main.add(PUi.button(a, ui(a, R.string.home_import_again_with_dlc), PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null))));
-                else if (!inArea) main.add(PUi.button(a, ui(a, R.string.home_open_the_game_page), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
+                else if (!inArea) { main.add(PUi.button(a, ui(a, R.string.home_open_the_game_page), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId)))); pageThere = true; }
                 main.add(PUi.button(a, ui(a, R.string.home_try_anyway), PUi.Kind.SOFT, v -> PUi.confirmDanger(a, ui(a, R.string.home_try_anyway_2), ui(a, R.string.home_this_builds_without_the_shaders_that, t.name), ui(a, R.string.home_try_anyway), () -> lib.tryAnyway(t))));
                 break;
             case BuildListener.NO_KIT:   // the build card's buttons: the stop's notification opens this page
@@ -767,7 +768,7 @@ public final class BuildsPage {
             case BuildListener.WRONG_VERSION:
             case BuildListener.INVALID_DUMP:
             case BuildListener.VERSION_UNPLAYABLE:   // PEANUTS: not Retry, which would resume the job and stop the same way (#2184)
-                if (!inArea) main.add(PUi.button(a, ui(a, R.string.home_open_the_game_page), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
+                if (!inArea) { main.add(PUi.button(a, ui(a, R.string.home_open_the_game_page), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId)))); pageThere = true; }
                 break;
             default:
                 main.add(PUi.button(a, ui(a, R.string.home_retry), PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> lib.resumeBuild(t))));
@@ -787,8 +788,6 @@ public final class BuildsPage {
         quiet.setGravity(Gravity.CENTER_VERTICAL);
         List<View> q = new ArrayList<>();
         q.add(PUi.button(a, ui(a, R.string.build_share_build_log), PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, r.titleId, r.name(), null, null))));
-        boolean pageThere = false;   // a main button opens the game page already
-        for (View m : main) if (m instanceof TextView && "Open the game page".contentEquals(((TextView) m).getText())) pageThere = true;
         if (!inArea && t != null && !pageThere) q.add(PUi.button(a, ui(a, R.string.label_game_page), PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, r.titleId))));
         if (!inArea) q.add(PUi.button(a, ui(a, R.string.home_dismiss), PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> { expanded = null; BuildPipeline.dismiss(a, r); })));
         for (int k = 0; k < q.size(); k++) {

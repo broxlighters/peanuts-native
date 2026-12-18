@@ -321,4 +321,12 @@
     <string name="menu_note_split">Home or Back opens the game menu at the left, held the quick menu at the right.</string>
     <string name="menu_note_right">Home or Back opens one menu at the right with Game first; held, on the tab shown last.</string>
     <string name="menu_note_bottom">Home or Back opens one menu on the bottom screen, and the game stays in full view on top.</string>
+    <string name="menu_arrange">Arrange screens</string>
+    <string name="menu_quick">Quick menu</string>
+    <string name="menu_backup">Back up the save</string>
+    <string name="menu_options">Menu settings</string>
+    <string name="menu_play_edition">Starts the game\'s Switch 2 Edition with what is set on this page.</string>
+    <string name="menu_play_current">Starts the game with what is set on this page.</string>
+    <string name="menu_companion">Install the companion</string>
+    <string name="menu_field">Left and right change the number, A types one.</string>
 </resources>

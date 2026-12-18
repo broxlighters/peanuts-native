@@ -598,4 +598,9 @@
     <label key="The importer is not in this build: the firmware is read when it is." text="@string/label_the_importer_is_not_in_this_build" />
     <label key="Firmware not added: add your prod.keys first (Keys, above). The firmware is read then; choose it again if it is not." text="@string/label_firmware_not_added_add_your_prod_keys" />
     <label key="Copying the firmware zip…" text="@string/label_copying_the_firmware_zip" />
+    <label key="Menu settings" text="@string/menu_options" />
+    <label key="Mods" text="@string/extras_mods_2" />
+    <label key="Cheats" text="@string/cheats_title" />
+    <label key="Players" text="@string/controls_players" />
+    <label key="As the others" text="@string/controls_as_the_others" />
 </labels>

@@ -1015,9 +1015,8 @@ public final class GamePage {
                 }
                 if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;
                 LinearLayout card = (LinearLayout) v;
-                String first = card.getChildCount() > 0 && card.getChildAt(0) instanceof TextView ? text(card.getChildAt(0)) : null;
-                if ("Recommended for this phone".equals(first)) { if (recommend == null) recommend = card; continue; }
-                if ("Shader update available".equals(first)) { if (shader == null) shader = card; continue; }
+                if (card.getId() == R.id.game_recommend_card) { if (recommend == null) recommend = card; continue; }
+                if (card.getId() == R.id.game_shader_card) { if (shader == null) shader = card; continue; }
                 boolean any = false;
                 View last = null;
                 for (View k : children(card)) {
@@ -1289,8 +1288,8 @@ public final class GamePage {
     private static void explainShader() {
         Facts f = facts;
         if (f == null) return;
-        BottomScreen.Explain e = start("shader", "update", "Shader update available", f.name, shaderWords == null ? "" : shaderWords.toString());
-        e.keys = keys(new String[] {"A", "Details"}, new String[] {"B", area == null ? "Home" : "Back"});
+        BottomScreen.Explain e = start("shader", "update", ui(owner, R.string.game_shader_update_available), f.name, shaderWords == null ? "" : shaderWords.toString());
+        e.keys = keys(new String[] {"A", ui(owner, R.string.label_details)}, new String[] {"B", area == null ? ui(owner, R.string.look_home_short) : ui(owner, R.string.look_back)});
         show(e);
     }
 
@@ -1298,13 +1297,13 @@ public final class GamePage {
         Facts f = facts;
         Got g = got;
         if (f == null || g == null) return;
-        BottomScreen.Explain e = start("play", "play", "Play", f.name, f.edition ? "Starts the game's Switch 2 Edition with what is set on this page." : "Starts the game with what is set on this page.");
+        BottomScreen.Explain e = start("play", "play", ui(owner, R.string.label_play), f.name, f.edition ? ui(owner, R.string.menu_play_edition) : ui(owner, R.string.menu_play_current));
         e.rows = new ArrayList<>();
-        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {"Graphics", g.line(GameAreas.GRAPHICS)});
-        if (shown.contains(GameAreas.MODS)) e.rows.add(new CharSequence[] {"Mods & Cheats", g.line(GameAreas.MODS)});
+        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {ui(owner, R.string.label_graphics), g.line(GameAreas.GRAPHICS)});
+        if (shown.contains(GameAreas.MODS)) e.rows.add(new CharSequence[] {ui(owner, R.string.label_mods_cheats), g.line(GameAreas.MODS)});
         CharSequence played = dev.peanuts.launch.PlayTime.line(owner, f.titleId);
-        if (played != null) e.rows.add(new CharSequence[] {"Played", played});
-        e.keys = keys(new String[] {"A", "Play"}, new String[] {"B", area == null ? "Home" : "Back"});
+        if (played != null) e.rows.add(new CharSequence[] {ui(owner, R.string.setting_library_played_title), played});
+        e.keys = keys(new String[] {"A", ui(owner, R.string.label_play)}, new String[] {"B", area == null ? ui(owner, R.string.look_home_short) : ui(owner, R.string.look_back)});
         show(e);
     }
 

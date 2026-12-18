@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /** Launcher language selection. The picker order never determines the stored tag or fallback. */
 final class AppLanguagePolicy {
-    static final String SYSTEM = "", ENGLISH = "en", CHINESE = "zh-Hans";
+    static final String SYSTEM = "", ENGLISH = "en";
     final List<String> tags;
 
     AppLanguagePolicy(List<String> tags) {

@@ -17,7 +17,7 @@
     <string name="look_theme_help">Change the background and colours on both screens. Games keep their own appearance.</string>
     <string name="ui_language_name">English</string>
     <string name="ui_language_title">App language</string>
-    <string name="ui_language_picker">App language / 简体中文</string>
+    <string name="ui_language_picker">App language</string>
     <string name="ui_language_system">System default</string>
     <string name="ui_language_hint">Only the app interface changes. Game language stays the same.</string>
     <string name="ui_language_busy">Wait for the game or build to finish before changing the app language.</string>

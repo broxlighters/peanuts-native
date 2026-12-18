@@ -20,9 +20,9 @@
     <string name="extras_made_for_each_was_looked_up">Made for %1$s. Each was looked up in %2$s: it runs at its new place only where the code there is the code it was made for.</string>
     <string name="extras_getting_ready_for_game_updates">Getting ready for game updates.</string>
     <string name="extras_credit">Credit: %1$s</string>
-    <string name="extras_more">%1$s more %2$s%3$s</string>
-    <string name="extras_off_here_listed_with_the_reason">" off here: listed with the reason."</string>
-    <string name="extras_not_supported_here_listed_and_off">" not supported here: listed, and off."</string>
+    <string name="extras_more">%1$s more%2$s</string>
+    <string name="extras_off_here_listed_with_the_reason">" disabled here. The list shows why."</string>
+    <string name="extras_not_supported_here_listed_and_off">" unsupported here. See the list for details."</string>
     <string name="extras_always_on">Always on: %1$s</string>
     <string name="extras_restore_code_is_left_out_peanuts">Restore Code is left out: Peanuts puts the original code back by itself.</string>
     <string name="extras_off_its_cheats_are_not_in">Off: its cheats are not in the game. Tap to turn it on.</string>
@@ -77,7 +77,7 @@
     <string name="extras_has_the_same_cheats_nothing_was">%1$s has the same cheats. Nothing was added.</string>
     <string name="extras_for_your_version">%1$s for your version</string>
     <string name="extras_build_the_one_your_game_was">Build %1$s, the one your game was built from.%2$s</string>
-    <string name="extras_more_not_supported">%1$s more %2$s not supported</string>
+    <string name="extras_more_not_supported">Additional unsupported cheats (%1$s)</string>
     <string name="extras_they_use_a_part_of_the">They use a part of the cheat format Peanuts does not run. They are listed and stay off.</string>
     <string name="extras_restore_code_is_left_out">Restore Code is left out</string>
     <string name="extras_peanuts_puts_the_original_code_back">Peanuts puts the original code back by itself when you turn a cheat off.</string>
@@ -356,10 +356,8 @@
     <string name="extras_this_mii_is">This Mii is</string>
     <string name="extras_all_miis_in_are">All %1$s Miis in %2$s are</string>
     <string name="extras_among_your_miis_already">%1$s among your Miis already.</string>
-    <string name="extras_1_is">1 is</string>
-    <string name="extras_are">%1$s are</string>
-    <string name="extras_among_your_miis_already_2">" among your Miis already."</string>
-    <string name="extras_more_do_not_fit_a_console">" more do not fit: a console keeps "</string>
+    <string name="extras_among_your_miis_already_2">Already in your list: %1$s.</string>
+    <string name="extras_more_do_not_fit_a_console">The console limit is %2$s. Another %1$s will not fit.</string>
     <string name="extras_import_1_mii">Import 1 Mii?</string>
     <string name="extras_import_miis_2">Import %1$s Miis?</string>
     <string name="extras_no_miis_yet_make_one_with">No Miis yet. Make one with New Mii, or bring yours from another emulator with Import Miis; games that ask for a Mii show them first.</string>

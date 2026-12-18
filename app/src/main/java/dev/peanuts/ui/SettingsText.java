@@ -44,7 +44,7 @@ public final class SettingsText {
                 + (fps instanceof Integer ? " " + capLabel(r, (int) fps) : "");
     }
 
-    // The preference selects the value. Search renders that same value in both languages.
+    // The preference selects the value. Search renders that same value in every registered language.
     static final class Choice {
         final String key;
         final int title, help, defaultLabel, whenFalse, whenTrue;

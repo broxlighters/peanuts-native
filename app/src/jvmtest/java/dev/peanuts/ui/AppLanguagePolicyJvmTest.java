@@ -29,17 +29,30 @@ public final class AppLanguagePolicyJvmTest {
         equal("zh-Hans", resolve(null, "zh-Hans-TW"));
         equal("zh-Hans", resolve(null, "ar", "zh-Hans", "en-US"));
         equal("en", resolve(null, "fr", "ar"));
-        equal("en", resolve(null, "zh-TW"));
-        equal("en", resolve(null, "zh-Hant"));
-        equal("en", resolve(null, "zh-MO"));
-        equal("en", resolve("unknown", "zh-TW"));
+        equal("zh-Hant", resolve(null, "zh-TW"));
+        equal("zh-Hant", resolve(null, "zh-Hant"));
+        equal("zh-Hant", resolve(null, "zh-MO"));
+        equal("zh-Hant", resolve("unknown", "zh-TW"));
         equal("en", resolve("en", "zh-CN"));
         equal("zh-Hans", resolve("zh-Hans", "en-US"));
         equal("en", resolve("en"));
         equal("zh-Hans", resolve("zh-Hans"));
-        equal("en", resolve(null, "zh-HK", "en-US"));
+        equal("zh-Hant", resolve(null, "zh-HK", "en-US"));
+        equal("zh-Hant", resolve(null, "zh-Hant-CN", "zh-SG"));
+        equal("zh-Hant", resolve(null, "zh-Hant-CN", "en-US"));
+        equal("zh-Hant", resolve("zh-Hant", "ja-JP"));
+        equal("zh-Hans", resolve(null, "zh-Hans-HK"));
+        equal("ja", resolve(null, "fr-FR", "ja-JP", "zh-TW"));
+        equal("ja", resolve("ja", "zh-Hans"));
+        equal("ja", resolve("", "ja-Jpan-JP"));
+        equal("en", resolve("en", "ja-JP"));
+        equal("ja", resolve("unknown", "ja"));
+        for (String tag : args) {
+            if (!policy.tags.get(policy.index(tag) - 1).equals(tag)) throw new AssertionError(tag);
+        }
+        policy = new AppLanguagePolicy(Arrays.asList("en", "zh-Hans"));
+        equal("en", resolve(null, "zh-TW", "en-US"));
         equal("zh-Hans", resolve(null, "zh-Hant-CN", "zh-SG"));
-        equal("en", resolve(null, "zh-Hant-CN", "en-US"));
         policy = new AppLanguagePolicy(Arrays.asList("zh-Hans", "ja", "zh-Hant", "en"));
         equal("en", resolve("en", "ja"));
         equal("zh-Hans", resolve("zh-Hans", "en"));

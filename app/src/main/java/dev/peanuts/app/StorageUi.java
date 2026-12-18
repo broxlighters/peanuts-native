@@ -1,5 +1,6 @@
 package dev.peanuts.app;
 
+import static dev.peanuts.ui.AppText.quantity;
 import static dev.peanuts.ui.AppText.ui;
 
 import android.app.Activity;
@@ -120,7 +121,7 @@ final class StorageUi {
             List<StorageScan.Item> pick = new ArrayList<>();
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) pick.add(order.get(i));
             if (pick.isEmpty()) return;
-            confirm(a, r, ui(a, R.string.files_remove_item, pick.size(), (pick.size() == 1 ? "" : "s")), pick, null);
+            confirm(a, r, quantity(a, R.plurals.ui_remove_items, pick.size()), pick, null);
         });
         d[0] = b.show();
     }

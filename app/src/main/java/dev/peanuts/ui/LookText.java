@@ -7,6 +7,8 @@ import android.widget.TextView;
 
 import dev.peanuts.app.R;
 
+import java.util.List;
+
 /** The Look group's stable keys are shared with SettingsSections and the existing navigation commands. */
 final class LookText {
     private LookText() {}
@@ -82,26 +84,33 @@ final class LookText {
         }
     }
 
-    // Index both languages, independently of the current title. Existing help and English keywords stay searchable.
-    static String search(Resources zh, String key, String section, String group, CharSequence value, View row, Resources en, String languages) {
+    // Search every registered translation while keeping the original command and keywords.
+    static String search(List<Resources> translations, String key, String section, String group,
+                         CharSequence value, View row, String languages) {
         key = SettingKeys.id(key);
         String alias = SettingKeys.alias(key);
-        String previous = SettingsSearch.text(alias, section, group, value);
-        String translated = AppText.search(en, alias, section, group, value) + " " + AppText.search(zh, alias, section, group, value);
-        if (!translated.isEmpty()) previous += " " + translated;
-        if (SettingKeys.FRAME_RATE_CAP.equals(key))
-            return previous + " " + SettingsText.capTerms(en, row) + " " + SettingsText.capTerms(zh, row);
-        SettingsText.Choice choice = SettingsText.choice(key);
-        if (choice != null) return previous + " " + choice.terms(en, row) + " " + choice.terms(zh, row);
+        StringBuilder terms = new StringBuilder(SettingsSearch.text(alias, section, group, value));
         int id = titleId(key);
-        if (id == 0) return previous;
-        int description = HOME.equals(key) ? R.string.look_home_help : THEME.equals(key) ? R.string.look_theme_help : R.string.ui_language_hint;
-        String extra = en.getString(id) + " " + zh.getString(id);
-        if (HOME.equals(key) || THEME.equals(key) || LANGUAGE.equals(key))
-            extra += " " + zh.getString(R.string.look_group) + " " + zh.getString(R.string.look_app)
-                    + " " + en.getString(description) + " " + zh.getString(description);
-        if (LANGUAGE.equals(key)) extra += " " + languages + " " + zh.getString(R.string.ui_language_system);
-        return previous + " " + extra;
+        SettingsText.Choice choice = SettingsText.choice(key);
+        for (Resources r : translations) {
+            terms.append(' ').append(AppText.search(r, alias, section, group, value));
+            if (SettingKeys.FRAME_RATE_CAP.equals(key)) {
+                terms.append(' ').append(SettingsText.capTerms(r, row));
+            } else if (choice != null) {
+                terms.append(' ').append(choice.terms(r, row));
+            } else if (id != 0) {
+                terms.append(' ').append(r.getString(id));
+                if (HOME.equals(key) || THEME.equals(key) || LANGUAGE.equals(key)) {
+                    int help = HOME.equals(key) ? R.string.look_home_help
+                            : THEME.equals(key) ? R.string.look_theme_help : R.string.ui_language_hint;
+                    terms.append(' ').append(r.getString(R.string.look_group))
+                            .append(' ').append(r.getString(R.string.look_app)).append(' ').append(r.getString(help));
+                }
+                if (LANGUAGE.equals(key)) terms.append(' ').append(r.getString(R.string.ui_language_system));
+            }
+        }
+        if (LANGUAGE.equals(key)) terms.append(' ').append(languages);
+        return terms.toString();
     }
 
     static String home(Context c, int position) {

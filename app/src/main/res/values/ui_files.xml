@@ -149,11 +149,7 @@
     <string name="files_newer">" (newer)"</string>
     <string name="files_in">"In "</string>
     <string name="files_the_one_you_keep_plays_nothing">\n\nThe one you keep plays. Nothing is deleted: a save copied over is backed up first.</string>
-    <string name="files_keep_the_one_played_until_now">"\n\nKeep the one played until now: it is copied into "</string>
-    <string name="files_and_the_one_there_is_backed">, and the one there is backed up first (the game\'s Saves tab › Restore saves lists it).</string>
-    <string name="files_keep_the_one_in">"\nKeep the one in "</string>
-    <string name="files_nothing_is_copied">: nothing is copied.</string>
-    <string name="files_either_way_the_save_in">"\n\nEither way, the save in "</string>
+    <string name="files_save_conflict_details">Check the dates on the save files. Another app may have kept an older date when it copied or synced a file.\n\nKeep the save you played last to copy it to %2$s. The app backs up the save there first. Find the backup under Saves › Restore saves on the game page.\n\nKeep the save in %2$s to skip the copy.\n\nEither way, the save in %1$s stays as it is.</string>
     <string name="files_two_different_saves">Two different saves</string>
     <string name="files_keep_the_one_played_until_now_2">Keep the one played until now</string>
     <string name="files_keep_the_one_there">Keep the one there</string>
@@ -216,7 +212,6 @@
     <string name="files_a_games_pack_and_shaders_are">A game\'s pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.</string>
     <string name="files_remove_data">Remove %1$s data…</string>
     <string name="files_remove_ticked">Remove ticked</string>
-    <string name="files_remove_item">Remove %1$s item%2$s?</string>
     <string name="files_has_no_data_in_the_apps">%1$s has no data in the app\'s storage that can go (its pack is elsewhere, or there is none). Saves are never removed.</string>
     <string name="files_remove_data_2">Remove %1$s data?</string>
     <string name="files_the_game_stays_in_your_list">The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.</string>

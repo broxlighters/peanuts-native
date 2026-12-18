@@ -28,11 +28,19 @@ public final class AppText {
         return AppLanguage.resources(c).getString(id, args);
     }
 
+    public static String quantity(Context c, int id, int number) {
+        return AppLanguage.resources(c).getQuantityString(id, number, number);
+    }
+
+    public static String quantity(Context c, int id, int number, Object... args) {
+        return AppLanguage.resources(c).getQuantityString(id, number, args);
+    }
+
     private static volatile Map<String, Integer> dictionary;
     private static final Pattern STEP = Pattern.compile("Step ([0-9]+) of ([0-9]+)");
     private static final Pattern FOUND = Pattern.compile("([0-9]{1,9}) games? found");
     // Separators in the launcher's original English values.
-    private static final char MIDDLE_DOT = '·';
+    private static final char MIDDLE_DOT = '\u00b7';
     private static final String SEPARATOR = " " + MIDDLE_DOT + " ";
     private static final Pattern OVERLAY = Pattern.compile("On" + SEPARATOR + "([0-9]+) of ([0-9]+) items");
     private static final Pattern SCANNING = Pattern.compile("Looking in ([0-9]{1,9}) folders?…");

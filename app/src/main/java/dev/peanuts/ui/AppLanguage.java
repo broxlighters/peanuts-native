@@ -19,7 +19,7 @@ import java.util.List;
 public final class AppLanguage {
     private AppLanguage() {}
 
-    static final String SYSTEM = AppLanguagePolicy.SYSTEM, ENGLISH = AppLanguagePolicy.ENGLISH, CHINESE = AppLanguagePolicy.CHINESE;
+    static final String SYSTEM = AppLanguagePolicy.SYSTEM;
     private static final String CHOICE = "choice";
 
     private static AppLanguagePolicy policy(Context c) { return AppLanguageCatalog.get(c.getResources()); }
@@ -62,8 +62,10 @@ public final class AppLanguage {
         return resources(c).getConfiguration().getLocales().get(0);
     }
 
-    public static boolean chinese(Context c) {
-        return CHINESE.equals(resources(c).getConfiguration().getLocales().get(0).toLanguageTag());
+    static List<Resources> searchResources(Context c) {
+        List<Resources> translations = new ArrayList<>();
+        for (String tag : policy(c).tags) translations.add(resources(c, tag));
+        return translations;
     }
 
     // A saved Android 12 choice is consumed once. A later system reset must stay reset.

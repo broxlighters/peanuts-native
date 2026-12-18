@@ -374,3 +374,17 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   enabled and disabled all 11 items in both languages. The first regression run covered 550 tests with
   2 skipped. After the game menu and game card fixes, 129 targeted tests passed and 1 was skipped.
   No game ran. Populated game pages and a physical second display remain untested.
+
+- 2026-12-18 (launcher language, [phase 3](../development/android/app-languages.md#migration-progress)).
+  Traditional Chinese and Japanese now join English and Simplified Chinese in the app language picker
+  and settings search. Each translation covers 3,398 keys in 17 files. The app uses Android plurals for
+  counts in storage, diagnostics, Mii imports and mods. The save conflict dialog keeps the original and
+  destination paths in one translated message.
+
+  The isolated debug build with a fake pack engine passed five probes on each of the Android 12 and
+  Android 14 emulators. Both read all four resource sets, searched in all four languages, switched between
+  Japanese and Traditional Chinese, kept the settings section and game language arguments, relaunched in
+  Japanese and returned to the system language. All 195 targeted regression tests passed on Linux,
+  including the storage test that could not create a symbolic link on Windows. No USB test device was
+  available. No games ran. Populated game pages, gameplay on system and Turnip drivers, the physical
+  second display and review by fluent speakers remain unchecked.

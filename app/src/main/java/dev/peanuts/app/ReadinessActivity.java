@@ -1,5 +1,6 @@
 package dev.peanuts.app;
 
+import static dev.peanuts.ui.AppText.quantity;
 import static dev.peanuts.ui.AppText.ui;
 
 import android.app.Activity;
@@ -199,7 +200,7 @@ public final class ReadinessActivity extends Activity {
         r.level = fails > 0 || phoneFails > 0 ? 2 : warns > 0 ? 1 : 0;
         r.verdict = r.level == 2 ? ui(c, R.string.diagnostics_not_ready) : r.level == 1 ? ui(c, R.string.diagnostics_ready_with_limits) : ui(c, R.string.label_ready);
         r.summary = r.level == 2 ? (fails > 0 ? fails + (fails == 1 ? ui(c, R.string.diagnostics_game_lacks) : ui(c, R.string.diagnostics_games_lack)) + ui(c, R.string.diagnostics_what_it_needs) : "") + (fails > 0 && phoneFails > 0 ? "; " : "")
-                + (phoneFails > 0 ? ui(c, R.string.diagnostics_phone_problem, phoneFails, (phoneFails == 1 ? "" : "s")) : "") + "."
+                + (phoneFails > 0 ? quantity(c, R.plurals.ui_phone_problems, phoneFails) : "") + "."
                 : r.level == 1 ? warns + (warns == 1 ? ui(c, R.string.diagnostics_game_runs) : ui(c, R.string.diagnostics_games_run)) + ui(c, R.string.diagnostics_with_less_here) : phoneWarns > 0 ? ui(c, R.string.diagnostics_every_games_needs_are_met_see) : ui(c, R.string.diagnostics_every_games_needs_are_met);
         return r;
     }

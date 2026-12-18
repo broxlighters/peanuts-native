@@ -149,11 +149,7 @@
     <string name="files_newer">（较新）</string>
     <string name="files_in">位于</string>
     <string name="files_the_one_you_keep_plays_nothing">\n\n你选择保留的存档将用于游戏。不会删除任何内容：覆盖存档前会先备份。</string>
-    <string name="files_keep_the_one_played_until_now">\n\n保留一直使用的存档，并将它复制到</string>
-    <string name="files_and_the_one_there_is_backed">，并先备份该位置原有的存档（可在游戏的“存档”页签 › “还原存档”中找到）。</string>
-    <string name="files_keep_the_one_in">\n保留该位置的存档</string>
-    <string name="files_nothing_is_copied">：不会复制任何内容。</string>
-    <string name="files_either_way_the_save_in">\n\n无论选择哪一项，位于</string>
+    <string name="files_save_conflict_details">请核对存档文件的时间。其他应用复制或同步文件时，可能保留了较早的时间。\n\n保留一直使用的存档，会将它复制到%2$s。复制前会先备份目标位置的存档。你可以在游戏页面的“存档”›“还原存档”中找到备份。\n\n保留%2$s中的存档，则不会复制任何内容。\n\n无论选择哪一项，%1$s中的存档都保持不变。</string>
     <string name="files_two_different_saves">两份存档内容不同</string>
     <string name="files_keep_the_one_played_until_now_2">保留一直使用的存档</string>
     <string name="files_keep_the_one_there">保留该位置的存档</string>
@@ -216,7 +212,6 @@
     <string name="files_a_games_pack_and_shaders_are">游戏仍在列表中时，其安装包和着色器会保留。选择“删除游戏数据…”可先查看将删除哪些内容。</string>
     <string name="files_remove_data">删除《%1$s》的数据…</string>
     <string name="files_remove_ticked">删除已勾选项</string>
-    <string name="files_remove_item">删除%1$s项内容%2$s？</string>
     <string name="files_has_no_data_in_the_apps">《%1$s》的应用存储中没有可清理的数据（安装包在其他位置，或不存在）。不会删除存档。</string>
     <string name="files_remove_data_2">删除《%1$s》的数据？</string>
     <string name="files_the_game_stays_in_your_list">游戏仍保留在列表中，但需要重新准备（或重新导入安装包）才能游玩。存档会保留。</string>
@@ -252,7 +247,7 @@
     <string name="files_is_not_in_the_library">%1$s不在游戏库中</string>
     <string name="files_games_no_longer_offer_this_user_2">游戏不再提供此用户。其存档仍保留在手机上：每个游戏的“存档”页签都会将其标记为已移除的用户，你可以备份、复制给其他用户或删除存档。</string>
     <string name="files_there_are_already_users">用户数量已达上限（%1$s）</string>
-    <string name="files_plays">，%1$s正在游玩</string>
+    <string name="files_plays">，使用 %1$s</string>
     <string name="files_every_game_you_start_here_plays">在此启动的所有游戏都会使用此用户。可通过主页右上角的头像切换用户。</string>
     <string name="files_this_game">此游戏</string>
     <string name="files_keeps_a_save_for_each_user">%1$s为每位用户分别保存存档。</string>

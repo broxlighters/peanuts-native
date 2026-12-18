@@ -1286,8 +1286,7 @@ public final class SettingsPage {
         }
         List<View> rows = new ArrayList<>();
         List<String> titles = new ArrayList<>(), texts = new ArrayList<>();
-        android.content.res.Resources zh = AppLanguage.resources(a, AppLanguage.CHINESE);
-        android.content.res.Resources en = AppLanguage.resources(a, AppLanguage.ENGLISH);
+        List<android.content.res.Resources> translations = AppLanguage.searchResources(a);
         String languages = String.join(" ", AppLanguage.labels(a));
         for (SettingsSections.Section s : SettingsSections.ALL) {   // in the order Settings shows them
             LinearLayout page = pages.get(s.key);
@@ -1300,7 +1299,7 @@ public final class SettingsPage {
                 rows.add(r);
                 titles.add(LookText.title(a, x.title));
                 CharSequence searchValue = original(v);
-                texts.add(LookText.search(zh, x.title, s.label, SettingsSections.MORE.equals(x.place.group) ? null : x.place.group, searchValue, r, en, languages)
+                texts.add(LookText.search(translations, x.title, s.label, SettingsSections.MORE.equals(x.place.group) ? null : x.place.group, searchValue, r, languages)
                         + " " + LookText.title(a, x.title) + (v == null ? "" : " " + v.getText()));
             }
         }

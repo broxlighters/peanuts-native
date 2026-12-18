@@ -494,7 +494,7 @@ public final class UsersPage {
         if (UsersPrefs.whoMode(a) == WhoPlays.ASK) return AppText.display(a, "Asks when the app opens and before games from shortcuts");
         UsersPort.User d = find(UsersPort.defaultUid(a));
         String player = d != null ? d.name : users.get(0).name;
-        return AppText.display(a, "Don't ask") + (dev.peanuts.ui.AppLanguage.chinese(a) ? "，使用 " + player : ui(a, R.string.files_plays, player));
+        return AppText.display(a, "Don't ask") + ui(a, R.string.files_plays, player);
     }
 
     private void whoPlays() {

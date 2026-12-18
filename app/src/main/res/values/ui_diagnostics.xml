@@ -13,7 +13,6 @@
     <string name="diagnostics_game_lacks">" game lacks"</string>
     <string name="diagnostics_games_lack">" games lack"</string>
     <string name="diagnostics_what_it_needs">" what it needs"</string>
-    <string name="diagnostics_phone_problem">%1$s phone problem%2$s</string>
     <string name="diagnostics_game_runs">" game runs"</string>
     <string name="diagnostics_games_run">" games run"</string>
     <string name="diagnostics_with_less_here">" with less here."</string>

@@ -15,7 +15,7 @@ from pathlib import Path
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from packer.tests.android_text import with_labels
+from packer.tests.android_text import default_strings, with_labels
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'app/src/main/java/dev/peanuts/app'
@@ -87,7 +87,10 @@ class DifferentSavesAreAsked(unittest.TestCase):
     def test_question(self):
         ask = between(self.s, 'private static void ask(', 'private static void copyChosen(')
         self.assertIn('setPositiveButton("Keep the newer one", (x, w) -> (fromNewer ? keepFrom : keepThere).run())', ask, 'the newer one first')
-        self.assertIn('" stays as it is."', ask, 'the other one stays as it is')
+        self.assertIn('ui(a, R.string.files_save_conflict_details, where(a, from), where(a, to))', ask)
+        detail = default_strings()['files_save_conflict_details']
+        self.assertIn('copy it to %2$s', detail, 'the new folder receives the copy')
+        self.assertIn('the save in %1$s stays as it is.', detail, 'the original stays as it is')
         self.assertIn('when(d.from)', ask)
         self.assertIn('when(d.there)', ask)
         self.assertIn('if (ok && !r.differ.isEmpty()) ask(', self.s)

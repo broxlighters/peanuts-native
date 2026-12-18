@@ -13,7 +13,6 @@
     <string name="diagnostics_game_lacks">个游戏缺少</string>
     <string name="diagnostics_games_lack">个游戏缺少</string>
     <string name="diagnostics_what_it_needs">运行所需条件</string>
-    <string name="diagnostics_phone_problem">设备有%1$s个问题%2$s</string>
     <string name="diagnostics_game_runs">个游戏运行时</string>
     <string name="diagnostics_games_run">个游戏运行时</string>
     <string name="diagnostics_with_less_here">会受到限制。</string>

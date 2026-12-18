@@ -1,5 +1,6 @@
 package dev.peanuts.mods;
 
+import static dev.peanuts.ui.AppText.quantity;
 import static dev.peanuts.ui.AppText.ui;
 
 import android.app.Activity;
@@ -88,7 +89,7 @@ public final class CheatImportUi {
                     if (os == null) throw new IOException("the folder took no file");
                     zip.writeTo(os);
                 }
-                msg = ui(a, R.string.extras_saved_of, CheatsPage.count(n, "file"), s.name);
+                msg = ui(a, R.string.extras_saved_of, quantity(a, R.plurals.ui_files, n), s.name);
             } catch (IOException | RuntimeException e) {
                 android.util.Log.w("peanuts", "cheats: save a source: " + e);
                 msg = ui(a, R.string.extras_not_saved_the_file_could_not, s.name);
@@ -137,16 +138,16 @@ public final class CheatImportUi {
             }
             int n = f.cheats();
             List<String[]> lines = new ArrayList<>();
-            lines.add(new String[] {"check", ui(a, R.string.extras_for_your_version, CheatsPage.count(n, "cheat")),
-                    ui(a, R.string.extras_build_the_one_your_game_was, CheatsPage.shortBuild(build), (f.groups() > 0 ? " " + CheatsPage.count(f.groups(), "group") + "." : ""))});
-            if (f.unsupported() > 0) lines.add(new String[] {"info", ui(a, R.string.extras_more_not_supported, f.unsupported(), (f.unsupported() == 1 ? "is" : "are")),
+            lines.add(new String[] {"check", ui(a, R.string.extras_for_your_version, quantity(a, R.plurals.ui_cheats, n)),
+                    ui(a, R.string.extras_build_the_one_your_game_was, CheatsPage.shortBuild(build), (f.groups() > 0 ? " " + quantity(a, R.plurals.ui_groups, f.groups()) + "." : ""))});
+            if (f.unsupported() > 0) lines.add(new String[] {"info", ui(a, R.string.extras_more_not_supported, f.unsupported()),
                     ui(a, R.string.extras_they_use_a_part_of_the)});
             if (f.restores()) lines.add(new String[] {"info", ui(a, R.string.extras_restore_code_is_left_out), ui(a, R.string.extras_peanuts_puts_the_original_code_back)});
-            if (!f.otherVersion.isEmpty()) lines.add(new String[] {"info", ui(a, R.string.extras_for_another_version_2, CheatsPage.count(f.otherVersion.size(), "file")),
+            if (!f.otherVersion.isEmpty()) lines.add(new String[] {"info", ui(a, R.string.extras_for_another_version_2, quantity(a, R.plurals.ui_files, f.otherVersion.size())),
                     ui(a, R.string.extras_kept_with_them_they_work_when)});
             if (!folder && CheatSources.FROM_ZIP.equals(from)) lines.add(new String[] {"info", ui(a, R.string.extras_no_mods_in_this_zip), ui(a, R.string.extras_mods_go_in_the_same_way)});
             dialog(a, ui(a, R.string.extras_add_cheats), ui(a, R.string.extras_from_for, what, g.name, (version != null ? " " + version : "")), lines,
-                    ui(a, R.string.look_cancel), null, ui(a, R.string.extras_add, CheatsPage.count(n, "cheat")), () -> take(a, f, from, n));
+                    ui(a, R.string.look_cancel), null, ui(a, R.string.extras_add, quantity(a, R.plurals.ui_cheats, n)), () -> take(a, f, from, n));
             return;
         }
         if (!f.otherVersion.isEmpty()) {
@@ -155,7 +156,7 @@ public final class CheatImportUi {
             for (CheatImport.Hit h : f.otherVersion) { if (!theirs.contains(CheatsPage.shortBuild(h.bid))) theirs.add(CheatsPage.shortBuild(h.bid)); n += h.cheats(); }
             List<String[]> lines = new ArrayList<>();
             lines.add(new String[] {"warning", ui(a, R.string.extras_in_the_build, kind, String.join(", ", theirs)),
-                    ui(a, R.string.extras_your_game_build_none_of_the, yours, CheatsPage.shortBuild(build), CheatsPage.count(n, "cheat"))});
+                    ui(a, R.string.extras_your_game_build_none_of_the, yours, CheatsPage.shortBuild(build), quantity(a, R.plurals.ui_cheats, n))});
             lines.add(new String[] {"info", ui(a, R.string.extras_look_for_cheats_for, yours), ui(a, R.string.extras_the_file_has_to_be_named, build)});
             dialog(a, ui(a, R.string.extras_these_cheats_are_for_another_version), ui(a, R.string.extras_cheats_only_work_on_the_exact), lines,
                     ui(a, R.string.extras_keep_them_anyway), () -> take(a, f, from, 0), ui(a, R.string.label_ok), null);
@@ -191,7 +192,7 @@ public final class CheatImportUi {
             return;
         }
         Feel.accepted(a);
-        dev.peanuts.ui.Toasts.makeText(a, n > 0 ? ui(a, R.string.extras_added_turn_on_the_ones_you, CheatsPage.count(n, "cheat")) : ui(a, R.string.extras_kept_for_another_version), Toast.LENGTH_LONG).show();
+        dev.peanuts.ui.Toasts.makeText(a, n > 0 ? ui(a, R.string.extras_added_turn_on_the_ones_you, quantity(a, R.plurals.ui_cheats, n)) : ui(a, R.string.extras_kept_for_another_version), Toast.LENGTH_LONG).show();
         CheatsPage.rebuild();
     }
 

@@ -214,7 +214,7 @@ public final class DefaultSaves {
     /** A game's name for the summary: its name, else its title ID */
     private static String label(Map.Entry<String, String> e) { return e.getValue() != null && !e.getValue().isEmpty() ? e.getValue() : e.getKey(); }
 
-    private static String where(String root) { return root != null ? root : "the app's storage"; }
+    private static String where(Context c, String root) { return root != null ? root : ui(c, R.string.screens_the_apps_storage); }
 
     /**
      * The saves folder goes from {@code from} to {@code to} (either null: the app's storage): every game's save copied across (see the class comment), then a
@@ -264,14 +264,10 @@ public final class DefaultSaves {
         boolean tie = d.from == d.there, fromNewer = d.from > d.there;
         // the two times and what is safe in the message, the long part behind Details: on a 1080p landscape screen all of it ran below the buttons
         StringBuilder s = new StringBuilder(d.label).append(ui(a, R.string.files_has_a_different_save_in_each))
-                .append(ui(a, R.string.files_played_until_now_in)).append(where(from)).append(ui(a, R.string.files_saved)).append(when(d.from)).append(fromNewer ? ui(a, R.string.files_newer) : "").append('\n')
-                .append(ui(a, R.string.files_in)).append(where(to)).append(ui(a, R.string.files_saved)).append(when(d.there)).append(!tie && !fromNewer ? ui(a, R.string.files_newer) : "")
+                .append(ui(a, R.string.files_played_until_now_in)).append(where(a, from)).append(ui(a, R.string.files_saved)).append(when(d.from)).append(fromNewer ? ui(a, R.string.files_newer) : "").append('\n')
+                .append(ui(a, R.string.files_in)).append(where(a, to)).append(ui(a, R.string.files_saved)).append(when(d.there)).append(!tie && !fromNewer ? ui(a, R.string.files_newer) : "")
                 .append(ui(a, R.string.files_the_one_you_keep_plays_nothing));
-        StringBuilder more = new StringBuilder("The times come from the save's files, and a folder that another app or a sync app writes can keep old times, so check them.")
-                .append(ui(a, R.string.files_keep_the_one_played_until_now)).append(where(to))
-                .append(ui(a, R.string.files_and_the_one_there_is_backed))
-                .append(ui(a, R.string.files_keep_the_one_in)).append(where(to)).append(ui(a, R.string.files_nothing_is_copied))
-                .append(ui(a, R.string.files_either_way_the_save_in)).append(where(from)).append(ui(a, R.string.files_stays_as_it_is));
+        String more = ui(a, R.string.files_save_conflict_details, where(a, from), where(a, to));
         Runnable keepFrom = () -> { copy.add(d); ask(a, from, to, left, copy, after); }, keepThere = () -> ask(a, from, to, left, copy, after);
         dev.peanuts.ui.Sheet b = Ui.explain(a, ui(a, R.string.files_two_different_saves), s, more);
         b.setCancelable(false);
@@ -437,7 +433,7 @@ public final class DefaultSaves {
         if (r.stop != null) s.append(r.stop);
         else {
             boolean asks = !r.differ.isEmpty();   // the change waits for the last answer (changed): not "now" yet
-            s.append(asks ? ui(a, R.string.files_each_games_save_goes_into) : ui(a, R.string.files_each_games_save_is_now_in)).append(where(to)).append(to != null ? ui(a, R.string.files_in_a_folder_named_after_its) : "")
+            s.append(asks ? ui(a, R.string.files_each_games_save_goes_into) : ui(a, R.string.files_each_games_save_is_now_in)).append(where(a, to)).append(to != null ? ui(a, R.string.files_in_a_folder_named_after_its) : "")
                     .append(asks ? ui(a, R.string.files_once_you_have_chosen_which_save) : ".");
             if (!r.copied.isEmpty()) s.append(ui(a, R.string.files_copied_2)).append(String.join(", ", r.copied)).append(ui(a, R.string.files_the_old_copies_stay_where_they));
             if (!r.same.isEmpty()) s.append(ui(a, R.string.files_already_there_the_same_save)).append(String.join(", ", r.same)).append('.');

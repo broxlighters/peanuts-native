@@ -17,7 +17,7 @@
     <string name="look_theme_help">更改两个屏幕的背景和配色。游戏画面保持不变。</string>
     <string name="ui_language_name">简体中文</string>
     <string name="ui_language_title">应用语言</string>
-    <string name="ui_language_picker">应用语言 / English</string>
+    <string name="ui_language_picker">应用语言 / App language</string>
     <string name="ui_language_system">跟随系统</string>
     <string name="ui_language_hint">仅更改应用界面，游戏语言保持不变。</string>
     <string name="ui_language_busy">请在退出游戏或构建完成后再切换应用语言。</string>

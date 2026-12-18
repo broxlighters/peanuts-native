@@ -31,7 +31,7 @@ class Policy(unittest.TestCase):
         result = subprocess.run(["java", "-cp", self.out, "dev.peanuts.ui.AppLanguagePolicyJvmTest", *tags],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "ok 31")
+        self.assertEqual(result.stdout.strip(), "ok 40")
 
 
 class Source(unittest.TestCase):
@@ -68,30 +68,34 @@ class Source(unittest.TestCase):
         game = self.read(APP, "GameActivity.java")
         self.assertIn("GameLanguage.env(Prefs.gameLang(this, id), GameSettings.phoneTag(), langs)", game)
 
-    def test_language_row_has_stable_identity_and_bilingual_search(self):
+    def test_language_row_has_stable_identity_and_multilingual_search(self):
         look = self.read(UI, "LookText.java")
         self.assertIn('row.view.setTag(R.id.settings_identity, key)', look)
-        self.assertIn('return previous + " " + extra;', look)
+        self.assertIn("terms.append(' ').append(languages)", look)
         page = self.read(UI, "SettingsPage.java")
         self.assertIn("LookText.identity(v)", page)
         self.assertIn("LookText.help(a, x.title)", page)
-        self.assertIn("LookText.search(zh, x.title", page)
+        self.assertIn("LookText.search(translations, x.title", page)
         self.assertIn("LookText.heading(a, label)", page)
 
 
 class Resources(unittest.TestCase):
     RES = REPO / "app/src/main/res"
+    TRANSLATIONS = ("values-b+zh+Hans", "values-b+zh+Hant", "values-ja")
 
     def entries(self, folder, file="look.xml"):
         root = ET.parse(self.RES / folder / file).getroot()
         out = {}
         for item in root:
+            if item.tag not in ("string", "string-array", "plurals") or item.get("translatable") == "false":
+                continue
             name = item.attrib["name"]
             self.assertNotIn(name, out)
             values = list(item) if item.tag in ("string-array", "plurals") else [item]
             self.assertTrue(values, name)
             self.assertTrue(all((v.text or "").strip() for v in values), name)
-            formats = [sorted(re.findall(r"%\d+\$[a-zA-Z]", v.text)) for v in values]
+            self.assertFalse(any("\ufffd" in v.text for v in values), name)
+            formats = [sorted(re.findall(r"%\d+\$[a-zA-Z]|%%", v.text)) for v in values]
             if item.tag == "plurals":
                 self.assertIn("other", [v.attrib["quantity"] for v in values], name)
                 self.assertTrue(all(args == formats[0] for args in formats), name)
@@ -100,15 +104,22 @@ class Resources(unittest.TestCase):
         return out
 
     def test_screen_text_and_format_arguments(self):
-        def files(folder):
-            return {path.name for path in (self.RES / folder).glob("ui_*.xml")} | {"settings_rows.xml"}
+        defaults = {file.name for file in (self.RES / "values").glob("*.xml")
+                    if any(el.tag in ("string", "string-array", "plurals") and el.get("translatable") != "false"
+                           for el in ET.parse(file).getroot())}
+        for folder in self.TRANSLATIONS:
+            self.assertEqual(defaults, {file.name for file in (self.RES / folder).glob("*.xml")}, folder)
+            for name in sorted(defaults):
+                with self.subTest(locale=folder, file=name):
+                    self.assertEqual(self.entries("values", name), self.entries(folder, name))
 
-        self.assertEqual(files("values"), files("values-b+zh+Hans"))
-        for name in sorted(files("values")):
-            with self.subTest(name=name):
-                english = self.entries("values", name)
-                self.assertTrue(english)
-                self.assertEqual(english, self.entries("values-b+zh+Hans", name))
+    def test_count_labels_use_android_plural_rules(self):
+        for folder in ("values", *self.TRANSLATIONS):
+            with self.subTest(locale=folder):
+                counts = self.entries(folder, "ui_counts.xml")
+                for key in ("cheats", "mods", "files", "groups", "phone_problems", "remove_items"):
+                    self.assertEqual(counts["ui_" + key], ("plurals", [["%1$s"]]))
+                self.assertEqual(counts["ui_miis_in_file"], ("plurals", [["%1$s", "%2$s"]]))
 
     def test_actions_do_not_depend_on_translated_button_text(self):
         src = REPO / "app/src/main/java/dev/peanuts"
@@ -141,7 +152,7 @@ class Resources(unittest.TestCase):
                 self.assertEqual(len(values), 2, key)
 
     def test_frame_rate_cap_formats_the_numeric_value_and_accessible_label(self):
-        for folder in ("values", "values-b+zh+Hans"):
+        for folder in ("values", *self.TRANSLATIONS):
             strings = self.entries(folder)
             self.assertEqual(strings["setting_frame_rate_value"], ("string", [["%1$d"]]))
             self.assertEqual(strings["setting_frame_rate_description"], ("string", [["%1$s", "%2$s"]]))
@@ -168,8 +179,8 @@ class Resources(unittest.TestCase):
         self.assertIn("row.view.setContentDescription(r.getString(R.string.setting_choice_description", text)
         self.assertIn("row.view.setTag(R.id.settings_choice_value, id)", text)
         look = (UI / "LookText.java").read_text(encoding="utf-8")
-        self.assertIn("choice.terms(en, row)", look)
-        self.assertIn("choice.terms(zh, row)", look)
+        self.assertIn("for (Resources r : translations)", look)
+        self.assertIn("choice.terms(r, row)", look)
 
     def test_zh_settings_and_main_entries(self):
         root = ET.parse(self.RES / "xml/ui_labels.xml")
@@ -220,10 +231,11 @@ class Resources(unittest.TestCase):
         app = ET.parse(self.RES.parent / "AndroidManifest.xml").find("application")
         ref = app.attrib[android + "localeConfig"].removeprefix("@")
         config = ET.parse(self.RES / (ref + ".xml"))
-        self.assertEqual([x.attrib[android + "name"] for x in config.findall("locale")], ["en", "zh-Hans"])
+        self.assertEqual([x.attrib[android + "name"] for x in config.findall("locale")], ["en", "zh-Hans", "zh-Hant", "ja"])
 
     def test_language_autonyms_are_stable(self):
-        for folder, name in [("values", "English"), ("values-b+zh+Hans", "简体中文")]:
+        for folder, name in [("values", "English"), ("values-b+zh+Hans", "简体中文"),
+                             ("values-b+zh+Hant", "繁體中文"), ("values-ja", "日本語")]:
             root = ET.parse(self.RES / folder / "look.xml")
             self.assertEqual(root.find("string[@name='ui_language_name']").text, name)
         catalog = (UI / "AppLanguageCatalog.java").read_text(encoding="utf-8")

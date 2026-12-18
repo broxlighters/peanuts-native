@@ -1,5 +1,6 @@
 package dev.peanuts.mii;
 
+import static dev.peanuts.ui.AppText.quantity;
 import static dev.peanuts.ui.AppText.ui;
 
 import android.app.Activity;
@@ -231,10 +232,10 @@ public final class MiiActivity extends Activity {
             java.util.Set<String> have = new java.util.HashSet<>();
             for (MiiStore.Mii m : miis) have.add(MiiStore.hex(m.createId));
             for (MiiStore.Mii m : f.miis) if (have.contains(MiiStore.hex(m.createId))) already++;
-            StringBuilder msg = new StringBuilder(file + " holds " + (found == 1 ? "1 Mii" : found + " Miis") + ".");
-            if (already > 0) msg.append(" ").append(already == 1 ? ui(MiiActivity.this, R.string.extras_1_is) : ui(MiiActivity.this, R.string.extras_are, already)).append(ui(MiiActivity.this, R.string.extras_among_your_miis_already_2));
+            StringBuilder msg = new StringBuilder(quantity(this, R.plurals.ui_miis_in_file, found, found, file));
+            if (already > 0) msg.append(" ").append(ui(this, R.string.extras_among_your_miis_already_2, already));
             int over = found - already - add.size();
-            if (over > 0) msg.append(" ").append(over).append(ui(MiiActivity.this, R.string.extras_more_do_not_fit_a_console)).append(MiiStore.MAX_MIIS).append(".");
+            if (over > 0) msg.append(" ").append(ui(this, R.string.extras_more_do_not_fit_a_console, over, MiiStore.MAX_MIIS));
             b.setTitle(add.size() == 1 ? ui(MiiActivity.this, R.string.extras_import_1_mii) : ui(MiiActivity.this, R.string.extras_import_miis_2, add.size())).setMessage(msg)
                     .setNegativeButton(ui(MiiActivity.this, R.string.look_cancel), null)
                     .setPositiveButton(ui(MiiActivity.this, R.string.extras_import), (x, w) -> {

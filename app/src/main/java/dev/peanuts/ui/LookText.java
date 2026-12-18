@@ -11,7 +11,7 @@ import dev.peanuts.app.R;
 final class LookText {
     private LookText() {}
 
-    static final String HOME = "Home view", THEME = "Theme", LANGUAGE = "App language", GROUP = "Look";
+    static final String HOME = SettingKeys.HOME, THEME = SettingKeys.THEME, LANGUAGE = SettingKeys.LANGUAGE, GROUP = "Look";
 
     static int titleId(String key) {
         key = SettingKeys.id(key);
@@ -31,7 +31,7 @@ final class LookText {
 
     static String title(Context c, String key) {
         int id = titleId(key);
-        return id == 0 ? AppText.display(c, key) : text(c, id);
+        return id == 0 ? AppText.display(c, SettingKeys.alias(key)) : text(c, id);
     }
 
     static PUi.Setting row(Context c, String key, View.OnClickListener open) {
@@ -67,7 +67,7 @@ final class LookText {
     static SettingsHelp.Help help(Context c, String key) {
         if (titleId(key) == 0) {
             SettingsHelp.Help h = SettingsHelp.of(key);
-            return h == null ? null : new SettingsHelp.Help(AppText.help(c, key, h.text), AppText.display(c, h.deflt));
+            return h == null ? null : new SettingsHelp.Help(AppText.help(c, SettingKeys.alias(key), h.text), AppText.display(c, h.deflt));
         }
         key = SettingKeys.id(key);
         Resources r = AppLanguage.resources(c);
@@ -87,7 +87,7 @@ final class LookText {
         key = SettingKeys.id(key);
         String alias = SettingKeys.alias(key);
         String previous = SettingsSearch.text(alias, section, group, value);
-        String translated = AppText.search(zh, alias, section, group);
+        String translated = AppText.search(en, alias, section, group, value) + " " + AppText.search(zh, alias, section, group, value);
         if (!translated.isEmpty()) previous += " " + translated;
         if (SettingKeys.FRAME_RATE_CAP.equals(key))
             return previous + " " + SettingsText.capTerms(en, row) + " " + SettingsText.capTerms(zh, row);
@@ -96,8 +96,10 @@ final class LookText {
         int id = titleId(key);
         if (id == 0) return previous;
         int description = HOME.equals(key) ? R.string.look_home_help : THEME.equals(key) ? R.string.look_theme_help : R.string.ui_language_hint;
-        String extra = zh.getString(id) + " " + zh.getString(R.string.look_group) + " " + zh.getString(R.string.look_app)
-                + " " + zh.getString(description);
+        String extra = en.getString(id) + " " + zh.getString(id);
+        if (HOME.equals(key) || THEME.equals(key) || LANGUAGE.equals(key))
+            extra += " " + zh.getString(R.string.look_group) + " " + zh.getString(R.string.look_app)
+                    + " " + en.getString(description) + " " + zh.getString(description);
         if (LANGUAGE.equals(key)) extra += " " + languages + " " + zh.getString(R.string.ui_language_system);
         return previous + " " + extra;
     }

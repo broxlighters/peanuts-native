@@ -1,5 +1,7 @@
 package dev.peanuts.ui;
 
+import static dev.peanuts.ui.AppText.ui;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -77,19 +79,14 @@ final class LibraryFolders {
 
     /** Add folder's line: what can be added, and that there can be many */
     private static CharSequence addLine(Activity a) {
-        List<String> kinds = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
         boolean any = false;
         for (FolderKind k : FolderKinds.ALL) {
             if (!k.list(a).isEmpty()) any = true;
-            if (!k.full(a)) kinds.add(kinds.isEmpty() ? k.label : Character.toLowerCase(k.label.charAt(0)) + k.label.substring(1));
+            if (!k.full(a)) labels.add(AppText.display(a, k.label));
         }
-        if (AppLanguage.chinese(a)) {
-            List<String> labels = new ArrayList<>();
-            for (FolderKind k : FolderKinds.ALL) if (!k.full(a)) labels.add(AppText.display(a, k.label));
-            return "可添加多个文件夹，用于" + String.join("、", labels) + "。";
-        }
-        String what = or(kinds);
-        return any ? what + ". As many as you like." : "Add the folders with your " + Character.toLowerCase(what.charAt(0)) + what.substring(1);
+        String list = android.icu.text.ListFormatter.getInstance(AppLanguage.locale(a)).format(labels);
+        return ui(a, any ? R.string.library_more_folders : R.string.library_first_folders, list);
     }
 
     /** "A, b or c" (with the comma before "or" when there are three or more, as the app's other lists) */
@@ -229,7 +226,7 @@ final class LibraryFolders {
         FolderList.Added r = FolderList.add(now, path, k.max, next);
         if (r == FolderList.Added.ALREADY) {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
-            Toasts.makeText(a, FolderList.clean(path) + " is already in the list", Toast.LENGTH_LONG).show();
+            Toasts.makeText(a, ui(a, R.string.home_is_already_in_the_list, FolderList.clean(path)), Toast.LENGTH_LONG).show();
             if (sheet) reopen(a);
             return;
         }

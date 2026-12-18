@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_seconds">
+        <item quantity="other">%1$s 秒</item>
+    </plurals>
+    <plurals name="ui_saves">
+        <item quantity="other">%1$s 个存档</item>
+    </plurals>
+    <plurals name="ui_miis">
+        <item quantity="other">%1$s 个 Mii，由所有用户共享</item>
+    </plurals>
+    <plurals name="ui_found">
+        <item quantity="other">找到 %1$s 款游戏</item>
+    </plurals>
+    <plurals name="ui_scanning">
+        <item quantity="other">正在扫描 %1$s 个文件夹…</item>
+    </plurals>
+    <plurals name="ui_scanned">
+        <item quantity="other">游戏库中有 %1$s 款游戏。点按可重新扫描。</item>
+    </plurals>
+</resources>

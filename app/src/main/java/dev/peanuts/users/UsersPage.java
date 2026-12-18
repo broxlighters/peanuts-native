@@ -1,5 +1,7 @@
 package dev.peanuts.users;
 
+import static dev.peanuts.ui.AppText.ui;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -243,7 +245,7 @@ public final class UsersPage {
         r.setBackground(PUi.ripple(a, PUi.round(0, PUi.dp(a, 14), 0, 0)));
         r.setFocusable(true);
         r.setClickable(true);
-        r.setContentDescription(u.name + (open ? ", open" : ""));
+        r.setContentDescription(u.name + (open ? ui(a, R.string.files_open) : ""));
         r.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, index), open ? 56 : 46, 13, false));
         LinearLayout text = new LinearLayout(a);
         text.setOrientation(LinearLayout.VERTICAL);
@@ -337,7 +339,7 @@ public final class UsersPage {
         root.addView(who, new LinearLayout.LayoutParams(PUi.dp(c, 170), ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout right = new LinearLayout(c);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(PUi.section(c, u.name + "'s saves"));
+        right.addView(PUi.section(c, ui(c, R.string.files_s_saves, u.name)));
         if (mine.isEmpty()) PUi.add(right, PUi.small(c, AppText.display(a, "No saves yet. Each game keeps a save for every user.")), 8);
         else {
             ScrollView sv = new ScrollView(c);
@@ -345,7 +347,7 @@ public final class UsersPage {
             sv.addView(card);
             for (dev.peanuts.app.UserSaves.Saved s : mine) {
                 View row = new PUi.Setting(c, "", s.name, Feel.row(v -> {
-                    if (!dev.peanuts.app.UserSaves.open(a, s.titleId, u.uid)) dev.peanuts.ui.Toasts.makeText(a, s.name + " is not in the library", Toast.LENGTH_SHORT).show();
+                    if (!dev.peanuts.app.UserSaves.open(a, s.titleId, u.uid)) dev.peanuts.ui.Toasts.makeText(a, ui(c, R.string.files_is_not_in_the_library, s.name), Toast.LENGTH_SHORT).show();
                 })).chevron(c).view;
                 android.graphics.Bitmap icon = android.graphics.BitmapFactory.decodeFile(new java.io.File(dev.peanuts.PeanutsPrefs.iconsDir(c), s.titleId + ".png").getPath());
                 if (icon != null) PUi.tileIcon((TextView) ((LinearLayout) row).getChildAt(0), icon);   // the game's own icon in the row's tile
@@ -382,11 +384,11 @@ public final class UsersPage {
             for (int i = 0; i < items.length; i++) items[i] = mine.get(i).name + "\n" + dev.peanuts.app.UserSaves.size(dev.peanuts.app.UserSaves.bytes(mine.get(i).dir));
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(u.name + "'s saves")
+                AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(ui(a, R.string.files_s_saves, u.name))
                         .setItems(items, (x, w) -> {
                             Feel.picked(x);
                             if (!dev.peanuts.app.UserSaves.open(a, mine.get(w).titleId, u.uid))
-                                dev.peanuts.ui.Toasts.makeText(a, mine.get(w).name + " is not in the library", Toast.LENGTH_SHORT).show();
+                                dev.peanuts.ui.Toasts.makeText(a, ui(a, R.string.files_is_not_in_the_library, mine.get(w).name), Toast.LENGTH_SHORT).show();
                         })
                         .setNegativeButton(AppText.display(a, "Cancel"), null).create();
                 Feel.dialog(d);
@@ -397,8 +399,7 @@ public final class UsersPage {
     }
 
     private void remove(UsersPort.User u) {
-        PUi.confirmDanger(a, "Remove " + u.name + "?", "Games no longer offer this user. Their saves stay on the phone: each game's Saves tab shows them as a removed "
-                + "user's, to back up, copy to another user or delete.", "Remove", () -> {
+        PUi.confirmDanger(a, ui(a, R.string.home_remove, u.name), ui(a, R.string.files_games_no_longer_offer_this_user_2), ui(a, R.string.cheats_remove), () -> {
             UsersPort.remove(a, u.uid);
             if (dev.peanuts.online.Nextendo.on()) dev.peanuts.online.OnlineAccount.removed(a, u.uid);   // their Nextendo account: deleted here and revoked (parked: kept as it is)
             try { UserPictures.remove(a.getFilesDir(), u.uid); } catch (IOException ignored) { }
@@ -411,7 +412,7 @@ public final class UsersPage {
     private void addUser() {
         name("Add a user", "", n -> {
             UsersPort.User u = UsersPort.add(a, n);
-            if (u == null) { dev.peanuts.ui.Toasts.makeText(a, "There are already " + UsersPort.MAX + " users", Toast.LENGTH_SHORT).show(); return; }
+            if (u == null) { dev.peanuts.ui.Toasts.makeText(a, ui(a, R.string.files_there_are_already_users, UsersPort.MAX), Toast.LENGTH_SHORT).show(); return; }
             focused = u.uid;
             refresh();
             UsersPort.User added = find(u.uid);
@@ -433,7 +434,7 @@ public final class UsersPage {
      * refused. Returned unshown
      */
     public static AlertDialog nameDialog(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
-        return nameDialog(a, title, initial, null, "OK", done);
+        return nameDialog(a, title, initial, null, ui(a, R.string.label_ok), done);
     }
 
     /**
@@ -447,10 +448,10 @@ public final class UsersPage {
         f.setImeOptions(EditorInfo.IME_ACTION_DONE);
         f.setText(initial);
         f.setSelection(f.getText().length());
-        f.setHint("Name");
-        f.setContentDescription("Name");
+        f.setHint(ui(a, R.string.files_name));
+        f.setContentDescription(ui(a, R.string.files_name));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        TextView label = PUi.section(a, "Name");
+        TextView label = PUi.section(a, ui(a, R.string.files_name));
         label.setTextColor(PUi.col(a, R.color.pn_accent));
         label.setPadding(0, 0, 0, 0);
         label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);   // the field says it
@@ -474,7 +475,7 @@ public final class UsersPage {
         }
         AlertDialog d = PUi.sheet(a, title, box).setPositiveButton(ok, Feel.confirm((x, w) -> {
             String n = UsersPort.clean(f.getText().toString());
-            if (n.isEmpty()) { Feel.refused(a); dev.peanuts.ui.Toasts.makeText(a, "A user needs a name", Toast.LENGTH_SHORT).show(); return; }
+            if (n.isEmpty()) { Feel.refused(a); dev.peanuts.ui.Toasts.makeText(a, ui(a, R.string.files_a_user_needs_a_name), Toast.LENGTH_SHORT).show(); return; }
             done.accept(n);
         })).setNegativeButton(AppText.display(a, "Cancel"), null).create();
         f.setOnEditorActionListener((v, action, e) -> {   // the keyboard's Done (or Enter) is OK: it did nothing, so the next word went into the same name
@@ -493,11 +494,11 @@ public final class UsersPage {
         if (UsersPrefs.whoMode(a) == WhoPlays.ASK) return AppText.display(a, "Asks when the app opens and before games from shortcuts");
         UsersPort.User d = find(UsersPort.defaultUid(a));
         String player = d != null ? d.name : users.get(0).name;
-        return AppText.display(a, "Don't ask") + (dev.peanuts.ui.AppLanguage.chinese(a) ? "，使用 " + player : ", " + player + " plays");
+        return AppText.display(a, "Don't ask") + (dev.peanuts.ui.AppLanguage.chinese(a) ? "，使用 " + player : ui(a, R.string.files_plays, player));
     }
 
     private void whoPlays() {
-        String[] items = {"Ask when the app opens and before games from shortcuts or frontends", "Don't ask"};   // one setting for both questions (WhoPlays)
+        String[] items = {ui(a, R.string.label_ask_when_the_app_opens_and_before), ui(a, R.string.label_dont_ask)};   // one setting for both questions (WhoPlays)
         AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle(AppText.display(a, "Who's playing?"))
                 .setSingleChoiceItems(AppText.labels(a, items), UsersPrefs.whoMode(a), (x, w) -> { UsersPrefs.whoMode(a, w); Feel.picked(x); x.dismiss(); refresh(); })
                 .setNegativeButton(AppText.display(a, "Cancel"), null).create();

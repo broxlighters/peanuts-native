@@ -98,7 +98,7 @@ public final class SettingsSectionsJvmTest {
         eq("null", SettingsSections.place("A row with no heading", null).icon);
 
         // no title in two places, every group has rows, More comes last
-        Set<String> seen = new HashSet<>();
+        Set<String> seen = new HashSet<>(), keys = new HashSet<>();
         for (SettingsSections.Section s : SettingsSections.ALL) {
             List<String> order = SettingsSections.groupOrder(s);
             eq(SettingsSections.MORE, order.get(order.size() - 1));
@@ -106,6 +106,14 @@ public final class SettingsSectionsJvmTest {
                 yes(!g.rows.isEmpty(), s.key + "/" + g.label + " has rows");
                 for (SettingsSections.Row r : g.rows) {
                     yes(seen.add(r.title), r.title + " is in one place only");
+                    yes(keys.add(r.key), "duplicate key " + r.key);
+                    yes(r.key.startsWith(s.key + "."), "key in wrong section " + r.key);
+                    eq(r.title, SettingKeys.alias(r.key));
+                    eq(r.key, SettingKeys.id(r.title));
+                    eq(s.key + "/" + g.label, SettingsSections.find(r.key));
+                    eq(SettingsSections.followsValue(r.title), SettingsSections.followsValue(r.key));
+                    eq(SettingsSections.icon(SettingsSections.place(r.key, null), r.title, "Off", null),
+                            SettingsSections.icon(SettingsSections.place(r.key, null), r.key, "Off", null));
                     yes(r.icon != null && !r.icon.isEmpty(), r.title + " has an icon");
                     eq(g.rows.indexOf(r), SettingsSections.order(s, g.label, r.title));
                 }

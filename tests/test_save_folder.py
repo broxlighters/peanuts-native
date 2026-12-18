@@ -10,7 +10,12 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from packer.tests.android_text import with_labels
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'app/src/main/java/dev/peanuts/app'
@@ -20,7 +25,7 @@ RULES_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/app/SavesFolderJvmTest.jav
 
 
 def read(name):
-    return (SRC / name).read_text(encoding='utf-8')
+    return with_labels((SRC / name).read_text(encoding='utf-8'))
 
 
 def between(text, start, end):
@@ -164,7 +169,7 @@ class ThirdReview(unittest.TestCase):
         self.assertIn('ok -> { PeanutsPrefs.saveDir(a, ok ? path : before); done.run(); }', added)
 
     def test_turn_off_anyway_only_when_unreachable(self):
-        k = (PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8')
+        k = with_labels((PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8'))
         removing = between(k, '@Override public void removing(', '@Override public CharSequence state(')
         self.assertIn('boolean folder = dev.peanuts.app.DefaultSaves.unreachable(a, path) != null;', removing)
         self.assertIn('if (folder) b.setNeutralButton("Turn off anyway"', removing)
@@ -216,7 +221,7 @@ class Copies(unittest.TestCase):
 
 class Words(unittest.TestCase):
     def test_saves_folder(self):
-        kinds = (PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8')
+        kinds = with_labels((PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8'))
         self.assertIn('new FolderKind("saves", "Saves folder", "Saves", "folder-saves",', kinds, '"Saves folder", apart from a game\'s own "Save folder"')
         self.assertIn('put(m, "Saves folder", ', (PEANUTS / 'ui/SettingsHelp.java').read_text(encoding='utf-8'))
         self.assertIn('" (default: in the saves folder set in Settings › Library)"', read('Folders.java'))

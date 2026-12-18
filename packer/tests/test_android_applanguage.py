@@ -88,11 +88,36 @@ class Resources(unittest.TestCase):
         for item in root:
             name = item.attrib["name"]
             self.assertNotIn(name, out)
-            values = list(item) if item.tag == "string-array" else [item]
+            values = list(item) if item.tag in ("string-array", "plurals") else [item]
             self.assertTrue(values, name)
             self.assertTrue(all((v.text or "").strip() for v in values), name)
-            out[name] = (item.tag, [sorted(re.findall(r"%\d+\$[a-zA-Z]", v.text)) for v in values])
+            formats = [sorted(re.findall(r"%\d+\$[a-zA-Z]", v.text)) for v in values]
+            if item.tag == "plurals":
+                self.assertIn("other", [v.attrib["quantity"] for v in values], name)
+                self.assertTrue(all(args == formats[0] for args in formats), name)
+                formats = formats[:1]
+            out[name] = (item.tag, formats)
         return out
+
+    def test_screen_text_and_format_arguments(self):
+        def files(folder):
+            return {path.name for path in (self.RES / folder).glob("ui_*.xml")} | {"settings_rows.xml"}
+
+        self.assertEqual(files("values"), files("values-b+zh+Hans"))
+        for name in sorted(files("values")):
+            with self.subTest(name=name):
+                english = self.entries("values", name)
+                self.assertTrue(english)
+                self.assertEqual(english, self.entries("values-b+zh+Hans", name))
+
+    def test_actions_do_not_depend_on_translated_button_text(self):
+        src = REPO / "app/src/main/java/dev/peanuts"
+        catalog = (src / "CatalogActivity.java").read_text(encoding="utf-8")
+        self.assertIn("boolean remove = installed != null && installed.equals(item.version)", catalog)
+        self.assertIn("if (remove)", catalog)
+        self.assertNotIn("b.getText()", catalog)
+        self.assertIn("reset.setId(R.id.game_reset)", (src / "app/GameSettings.java").read_text(encoding="utf-8"))
+        self.assertIn("v.getId() == R.id.game_reset", (src / "ui/GamePage.java").read_text(encoding="utf-8"))
 
     def test_resource_keys_arrays_and_format_arguments(self):
         english = self.entries("values")
@@ -134,18 +159,23 @@ class Resources(unittest.TestCase):
         self.assertIn("choice.terms(zh, row)", look)
 
     def test_zh_settings_and_main_entries(self):
-        root = ET.parse(self.RES / "xml/ui_zh_hans.xml")
-        def dictionary(tag):
-            items = root.findall(tag)
-            result = {e.attrib["key"]: e.attrib["value"] for e in items}
-            self.assertEqual(len(items), len(result))
-            for key, value in result.items():
-                self.assertTrue(value.strip(), key)
-                self.assertNotIn("\ufffd", value, key)
-            return result
-
-        labels, hints = dictionary("text"), dictionary("help")
-        migrated = {"Theme", "Home view", "App language", "Haptics", "Motion", "Sounds", "Play with other apps' sound"}
+        root = ET.parse(self.RES / "xml/ui_labels.xml")
+        rows = root.findall("label")
+        names = {e.attrib["key"]: e.attrib["text"] for e in rows}
+        self.assertEqual(len(rows), len(names))
+        hints = {e.attrib["key"]: e.attrib["help"] for e in rows if "help" in e.attrib}
+        translations = {}
+        for file in (self.RES / "values-b+zh+Hans").glob("*.xml"):
+            for item in ET.parse(file).findall("string"):
+                key = "@string/" + item.attrib["name"]
+                self.assertNotIn(key, translations)
+                self.assertTrue((item.text or "").strip(), key)
+                self.assertNotIn("\ufffd", item.text, key)
+                translations[key] = item.text
+        labels = {key: translations[ref] for key, ref in names.items()}
+        self.assertFalse(set(hints.values()) - translations.keys())
+        migrated = {"Theme", "Home view", "App language", "Haptics", "Motion", "Sounds",
+                    "Play with other apps' sound", "Frame rate cap"}
         self.assertFalse(migrated & hints.keys())
         sections = (UI / "SettingsSections.java").read_text(encoding="utf-8")
         for regex in (r'new Section\("[^"]+", "([^"]+)"', r'new Group\("([^"]+)"', r'\br\("([^"]+)"'):
@@ -155,6 +185,11 @@ class Resources(unittest.TestCase):
         source = (UI / "SettingsHelp.java").read_text(encoding="utf-8")
         titles = set(re.findall(r'put\(m, "([^"]+)"', source))
         self.assertEqual(titles - migrated, hints.keys())
+        self.assertFalse(titles - names.keys())
+        for key in titles - migrated:
+            self.assertEqual(hints[key], names[key].removesuffix("_title") + "_help")
+        for file in ("settings_rows.xml", "ui_labels.xml", "ui_formats.xml"):
+            self.assertEqual(self.entries("values", file), self.entries("values-b+zh+Hans", file))
         names = (APP / "GameLanguage.java").read_text(encoding="utf-8").split("String[] NAMES = {", 1)[1].split("};", 1)[0]
         self.assertFalse(set(re.findall(r'"([^"]+)"', names)) - labels.keys())
         self.assertIn("Phone's language", labels)

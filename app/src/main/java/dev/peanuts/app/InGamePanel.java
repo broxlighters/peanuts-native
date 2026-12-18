@@ -1,5 +1,7 @@
 package dev.peanuts.app;
 
+import static dev.peanuts.ui.AppText.ui;
+
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
@@ -109,7 +111,7 @@ public final class InGamePanel {
         // first, as for the other pages, and the return does not pause the game (GameActivity.controllersOpened). Not in a local room: the page over the game
         // would stop this device's game while the others play on
         controllersRow = new GameMenu.Item("controller", "Controllers", true, () -> {
-            if (dev.peanuts.local.LocalStart.active()) { controllersRow.value("Not in a local room", false); return; }
+            if (dev.peanuts.local.LocalStart.active()) { controllersRow.value(ui(a, R.string.screens_not_in_a_local_room), false); return; }
             SidePanel open = one();
             if (open != null) open.close();
             menu.close(() -> {
@@ -186,7 +188,7 @@ public final class InGamePanel {
             else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) downX[0] = -1;
             return true;
         });
-        left.setContentDescription("Open the game menu");
+        left.setContentDescription(ui(a, R.string.screens_open_the_game_menu));
         left.setFocusable(false);   // never the controller's focus (its default highlight would show over the game)
         left.setDefaultFocusHighlightEnabled(false);
         left.setOnClickListener(v -> openGame(a, false));
@@ -546,11 +548,11 @@ public final class InGamePanel {
     private static void backup(Activity a) {
         if (backingUp) return;
         File save = GameActivity.runSave();
-        if (save == null) { backupRow.value("No save yet", false); return; }
+        if (save == null) { backupRow.value(ui(a, R.string.files_no_save_yet), false); return; }
         Game g = game(a);
         File to = SaveUi.target(a, g);
         backingUp = true;
-        backupRow.value("Backing up", false);
+        backupRow.value(ui(a, R.string.screens_backing_up), false);
         menu.note(null, false);
         new Thread(() -> {
             String err = null;
@@ -569,11 +571,11 @@ public final class InGamePanel {
             else Native.note("save backed up from the game menu: " + done.files + " files, " + done.bytes + " bytes");
             UI.post(() -> {
                 backingUp = false;
-                if (done != null) { backupRow.value("Just now", false); return; }
-                backupRow.value("Not backed up", true);
-                menu.note(why.contains("no save folder") ? "This game has no save yet."
-                        : why.contains("changed while") ? "The game kept saving while it was copied. Try again in a moment."
-                        : "The backup did not finish. The save was only read, never changed.", true);
+                if (done != null) { backupRow.value(ui(a, R.string.screens_just_now), false); return; }
+                backupRow.value(ui(a, R.string.screens_not_backed_up), true);
+                menu.note(why.contains("no save folder") ? ui(a, R.string.screens_this_game_has_no_save_yet)
+                        : why.contains("changed while") ? ui(a, R.string.screens_the_game_kept_saving_while_it)
+                        : ui(a, R.string.screens_the_backup_did_not_finish_the), true);
             });
         }, "peanuts-menu-backup").start();
     }
@@ -588,9 +590,9 @@ public final class InGamePanel {
             Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
             then.setTimeInMillis(newest);
             String hm = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(newest));
-            if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return "Today " + hm;
+            if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return ui(a, R.string.screens_today, hm);
             now.add(Calendar.DAY_OF_YEAR, -1);
-            if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return "Yesterday " + hm;
+            if (now.get(Calendar.YEAR) == then.get(Calendar.YEAR) && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)) return ui(a, R.string.screens_yesterday, hm);
             return new SimpleDateFormat("d MMM", Locale.getDefault()).format(new Date(newest));
         } catch (RuntimeException e) {
             return null;
@@ -601,12 +603,12 @@ public final class InGamePanel {
     private static void shareLog(Activity a, String id, String name) {
         dev.peanuts.ui.BuildLogUi.shareLog(a, id, name, null, () -> {
             File log = newestRun(a, id);
-            if (log == null) { android.widget.Toast.makeText(a, "No log of this game yet.", android.widget.Toast.LENGTH_LONG).show(); return; }
+            if (log == null) { android.widget.Toast.makeText(a, ui(a, R.string.home_no_log_of_this_game_yet), android.widget.Toast.LENGTH_LONG).show(); return; }
             Uri uri = LogProvider.uri(log);
             Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "nxnative log " + log.getName());
             send.setClipData(ClipData.newRawUri(log.getName(), uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            a.startActivity(Intent.createChooser(send, "Share " + log.getName()));
+            a.startActivity(Intent.createChooser(send, ui(a, R.string.home_share, log.getName())));
         });
     }
 
@@ -715,7 +717,7 @@ public final class InGamePanel {
                 if (!(v instanceof TextView)) continue;
                 String s = String.valueOf(((TextView) v).getText());
                 if (s.equals("Pause the game") || s.equals("Stop the game") || s.equals("Back to the game") || s.startsWith("The game runs on behind this panel")) box.removeViewAt(i);
-                else if (s.equalsIgnoreCase("Panel")) ((TextView) v).setText("Menu");
+                else if (s.equalsIgnoreCase("Panel")) ((TextView) v).setText(ui(v.getContext(), R.string.label_menu));
                 else if (s.startsWith("Pause when the game comes back") && i > 0) box.addView(head(p, "This game"), i);
             }
             feelSwitches(p, box);
@@ -748,10 +750,10 @@ public final class InGamePanel {
             if (v instanceof TextView && !(v instanceof android.widget.CompoundButton) && "This game".contentEquals(((TextView) v).getText())) { at = i; break; }
         }
         android.widget.CheckBox vib = new android.widget.CheckBox(c), snd = new android.widget.CheckBox(c);
-        vib.setText("Vibrate on each step");
+        vib.setText(ui(c, R.string.game_vibrate_step));
         vib.setChecked(dev.peanuts.ui.MenuFeel.haptics(c));
         vib.setOnCheckedChangeListener((b, on) -> { dev.peanuts.ui.MenuFeel.haptics(c, on); if (on) dev.peanuts.ui.MenuFeel.select(b); });
-        snd.setText("Menu sounds");
+        snd.setText(ui(c, R.string.game_menu_sounds));
         snd.setChecked(dev.peanuts.ui.MenuFeel.sounds(c));
         snd.setOnCheckedChangeListener((b, on) -> { dev.peanuts.ui.MenuFeel.sounds(c, on); if (on) dev.peanuts.ui.MenuFeel.select(b); });
         box.addView(vib, at);
@@ -977,11 +979,8 @@ public final class InGamePanel {
         Activity a = (Activity) p.getContext();
         box.addView(head(p, "Layout"));
         boolean second = dev.peanuts.Companion.hasSecondDisplay(a);
-        String[] names = {"Two menus", "One menu at the right", "Bottom screen"};   // the launcher's question's names (LayoutChoice); the line under them says more
-        String[] notes = {
-                "Home or Back opens the game menu at the left, held the quick menu at the right.",
-                "Home or Back opens one menu at the right with Game first; held, on the tab shown last.",
-                "Home or Back opens one menu on the bottom screen, and the game stays in full view on top."};
+        String[] names = dev.peanuts.ui.LayoutChoice.names(a);
+        String[] notes = {ui(a, R.string.menu_note_split), ui(a, R.string.menu_note_right), ui(a, R.string.menu_note_bottom)};
         android.widget.RadioGroup g = new android.widget.RadioGroup(a);
         int[] ids = new int[names.length];
         for (int i = 0; i < names.length; i++) {

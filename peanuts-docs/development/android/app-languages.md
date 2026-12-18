@@ -5,16 +5,22 @@ language setting. This guide explains how to register a language and migrate lau
 
 ## Current behavior
 
-The launcher offers **System default**, **English** and **简体中文**. The Simplified Chinese UI covers the ten
-settings sections and main launcher actions. Some nested dialogs still show English. The
-[launcher language entries](../../project/status-log.md) record the Pocket FIT and emulator checks.
-Those checks cover the launcher and the language arguments prepared for a game. Gameplay remains untested.
+The launcher offers **System default**, **English** and **简体中文**. Phase 2 has migrated the fixed text
+in first run, Home, library, game details, settings, dialogs, the quick menu, screen companion, users,
+themes, controllers, drivers, builds, updates, help and diagnostics. Android resources in English and
+Simplified Chinese have matching keys and numbered format arguments. Game names, file paths, device and
+driver names, and player-provided text continue to show their original values.
+
+The checks cover an isolated launcher test package on two Android emulators and an AYANEO Pocket FIT
+running Android 14. They exercise language switching, search, selected-setting focus, resource lookups,
+system-locale changes and a cold relaunch. They do not launch a game or read player files. The quick
+menu and second-display presentation should still be checked in gameplay on a dual-screen device.
 
 | Concern | Current implementation |
 |---|---|
 | Language choice | [AppLanguage](../../../app/src/main/java/dev/peanuts/ui/AppLanguage.java) stores the choice in launcher preferences on Android 12 and 12L. Android 13 and later use `LocaleManager`. [AppLanguageCatalog](../../../app/src/main/java/dev/peanuts/ui/AppLanguageCatalog.java) reads `en` and `zh-Hans` from the [Android locale list](../../../app/src/main/res/xml/ui_locales.xml) for both the picker and the matching policy. |
 | System default | [AppLanguagePolicy](../../../app/src/main/java/dev/peanuts/ui/AppLanguagePolicy.java) scans the system language list in order. English is the fallback when none matches. An empty choice follows the system. |
-| Labels and search | [LookText](../../../app/src/main/java/dev/peanuts/ui/LookText.java) uses [Android resources](../../../app/src/main/res/values/look.xml) for the Look group and the global frame rate cap. [App settings](../../../app/src/main/res/values/settings.xml) cover the Feel group and audio sharing. [AppText](../../../app/src/main/java/dev/peanuts/ui/AppText.java) also looks up English labels and help in the [Simplified Chinese dictionary](../../../app/src/main/res/xml/ui_zh_hans.xml). Settings search indexes English and Chinese. |
+| Labels and search | [LookText](../../../app/src/main/java/dev/peanuts/ui/LookText.java) uses [Android resources](../../../app/src/main/res/values/look.xml) for the Look group and the global frame rate cap. [App settings](../../../app/src/main/res/values/settings.xml) cover the Feel group and audio sharing. [AppText](../../../app/src/main/java/dev/peanuts/ui/AppText.java) maps fixed model labels and help to [resource IDs](../../../app/src/main/res/xml/ui_labels.xml). Settings search indexes English and Chinese. |
 | Game language | [GameSettings.phoneTag](../../../app/src/main/java/dev/peanuts/app/GameSettings.java) reads the device locale through `AppLanguage.phoneTag`. [GameLanguage](../../../app/src/main/java/dev/peanuts/app/GameLanguage.java) honors the per-game choice, then **Console language**, then the device language. The game's supported languages still determine the final fallback. [GameMeta](../../../app/src/main/java/dev/peanuts/app/GameMeta.java) uses the device locale to select and cache title metadata. |
 
 Keep the language paths independent. Android can change the process default locale when the app language changes.
@@ -24,14 +30,21 @@ in-game panel. Preserve game content, user names, file paths, device names, envi
 
 ## Migration progress
 
-Phase 1 covers the locale list and Graphics › **Frame rate cap**. Phase 2 is in progress. The three
-settings in App › Feel and the audio setting in App › Extras now use Android resources for the title,
-help, default, current value and accessible description. Migrate one complete setting at a time.
+Phase 1 covers the locale list and Graphics › **Frame rate cap**. Phase 2 adds paired resources for the
+launcher, settings, first run, library, builds, game pages, controls, users, drivers, mods, the quick menu,
+second display, updates, help and error messages. The translated files under
+[values-b+zh+Hans](../../../app/src/main/res/values-b+zh+Hans) mirror the default [values](../../../app/src/main/res/values).
+Keep the same numbered arguments in each translation. Plural forms depend on the language.
+
+Use the setting key or view ID for navigation, actions and controller focus. Keep game titles, file paths,
+device names, driver identifiers, protocol values, logs and user content intact. The model label adapter
+is for fixed app phrases only. Check populated game pages, the quick menu during play and a physical second
+display separately from the empty launcher.
 
 | Phase | Scope | Evidence to move on |
 |---|---|---|
 | 1. Language selection and resources | The picker and policy use the Android locale list. The global frame rate cap uses resource IDs. | [Device and emulator results](../../project/status-log.md) cover upgrades, cold starts, a renamed English label and focus across a language change. |
-| 2. Complete the existing screens | Cover first run, Home, library, game details, settings and common dialogs first. Continue with the quick menu, second display, users, themes, controllers, drivers, builds and updates. Finish advanced options, errors, help and diagnostics. | Review each screen with empty and populated states, changing values, accessible labels and controller input. Record any English text that remains by design. |
+| 2. Complete the existing screens | Done for the fixed app text in the existing screens and paired English/Simplified Chinese resources. Player data, system prompts and technical identifiers remain unchanged. | Resource, source-wiring and regression tests pass. Verify the quick menu during gameplay and screen placement on a physical dual-screen companion. |
 | 3. Add languages | Try Traditional Chinese (`zh-Hant`) and Japanese (`ja`) first. Further candidates are Korean (`ko`), Spanish (`es`), French (`fr`), German (`de`) and Brazilian Portuguese (`pt-BR`). | A new translation reaches migrated screens through locale registration and resources alone. Verify script matching and layout on both displays. |
 | 4. Maintain coverage | Automate the checks below and report gaps per language and module. | A missing string, a malformed placeholder and a new hardcoded label each produce an actionable finding in a test fixture. |
 
@@ -123,7 +136,7 @@ The [language tests](../../../packer/tests/test_android_applanguage.py) include 
 [JVM policy matrix](../../../app/src/jvmtest/java/dev/peanuts/ui/AppLanguagePolicyJvmTest.java).
 Extend them as each module migrates. The proposed coverage report counts translatable resource names in the
 default set, excludes `translatable="false"` entries and reports missing or blank values, duplicates, format
-argument mismatches and new hardcoded UI text. Track unconverted dictionary entries separately so the resource
+argument mismatches and new hardcoded UI text. Track fixed model labels separately so the resource
 percentage cannot conceal an untranslated screen.
 
 | Check | Expected result |

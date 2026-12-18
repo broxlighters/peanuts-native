@@ -1,5 +1,7 @@
 package dev.peanuts.ui;
 
+import static dev.peanuts.ui.AppText.ui;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -224,7 +226,7 @@ final class ScreensCard {
         if (b.group != null) {
             t.setClickable(true);
             t.setFocusable(true);
-            t.setContentDescription(AppLanguage.chinese(c) ? t.getText() + "，前往" + AppText.display(c, b.group) : b.says + ". Goes to " + b.group + ".");
+            t.setContentDescription(ui(c, R.string.home_goes_to, t.getText(), AppText.display(c, b.group)));
             t.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> SettingsPage.toGroup(b.group)));
         }
         return t;

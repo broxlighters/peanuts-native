@@ -58,6 +58,10 @@ public final class AppLanguage {
         return legacyChoice(c);
     }
 
+    static java.util.Locale locale(Context c) {
+        return resources(c).getConfiguration().getLocales().get(0);
+    }
+
     public static boolean chinese(Context c) {
         return CHINESE.equals(resources(c).getConfiguration().getLocales().get(0).toLanguageTag());
     }

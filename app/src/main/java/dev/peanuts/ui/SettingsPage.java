@@ -1,5 +1,7 @@
 package dev.peanuts.ui;
 
+import static dev.peanuts.ui.AppText.ui;
+
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -59,7 +61,7 @@ public final class SettingsPage {
         final View view;
         final String title, heading;
         final List<View> after = new ArrayList<>();
-        Item(View view, String title, String heading) { this.view = view; this.title = title; this.heading = heading; }
+        Item(View view, String title, String heading) { this.view = view; this.title = SettingKeys.id(title); this.heading = heading; }
     }
 
     /** MainActivity.buildSettings' last line (PEANUTS hook): its rows into the sections, and the section that was showing */
@@ -335,8 +337,7 @@ public final class SettingsPage {
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 && AppLanguage.chinese(a) ? AppText.display(a, "Peanuts cracked") + " " + AboutPage.number(n)
-                    : n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : AppText.display(a, SettingsSections.brief(s)));
+            line.setText(n > 0 ? AboutPage.cracked(a, n) : AppText.display(a, SettingsSections.brief(s)));
             c.setContentDescription(LookText.section(a, s) + ", Peanuts Native. " + line.getText());
         };
         g.run();
@@ -457,7 +458,7 @@ public final class SettingsPage {
         for (String[] f : facts) {
             if (b.length() > 0) b.append('\n');
             String label = "Home".equals(f[0]) ? LookText.text(a, R.string.look_home_short) : LookText.title(a, f[0]);
-            b.append(label).append(AppLanguage.chinese(a) ? "：" : ": ");
+            b.append(ui(a, R.string.library_summary_label, label));
             int at = b.length();
             b.append(s.key.equals("console") || s.key.equals("controls") || s.key.equals("screens") ? AppText.display(a, f[1]) : f[1]);
             boolean missing = f.length > 2;
@@ -510,7 +511,9 @@ public final class SettingsPage {
     public static boolean go(Activity a, String name) {
         SettingsSections.Place p = SettingsSections.find(name);
         if (p == null || a != owner || pane == null || !pane.isAttachedToWindow()) return false;
-        String key = SettingKeys.commandKey(name.trim());
+        // A legacy section or group name can also be a row alias ("Users", "Controllers").
+        // Only a row destination should jump directly to that row.
+        String key = p.group == null || p.group.equalsIgnoreCase(name.trim()) ? null : SettingKeys.commandKey(name.trim());
         if (key != null) {
             for (Map.Entry<View, Explained> entry : places.entrySet()) {
                 if (!key.equals(entry.getValue().title)) continue;
@@ -562,7 +565,7 @@ public final class SettingsPage {
         LinearLayout col = (LinearLayout) r.getChildAt(1);
         if (col.getOrientation() != LinearLayout.VERTICAL || col.getChildCount() == 0 || !(col.getChildAt(0) instanceof TextView)) return null;
         String identity = LookText.identity(v);
-        return identity != null ? SettingKeys.id(identity) : String.valueOf(((TextView) col.getChildAt(0)).getText()).trim();
+        return identity != null ? identity : String.valueOf(((TextView) col.getChildAt(0)).getText()).trim();
     }
 
     // The original row and value still drive routing, icons and search, even after a toggle or a refresh.
@@ -572,7 +575,8 @@ public final class SettingsPage {
         row.setTag(R.id.settings_identity, key);
         LinearLayout column = (LinearLayout) ((LinearLayout) row).getChildAt(1);
         ((TextView) column.getChildAt(0)).setText(LookText.title(row.getContext(), key));
-        if (SettingKeys.commandKey(key) != null || !AppLanguage.chinese(row.getContext())) return;
+        if (SettingsText.choice(key) != null || SettingKeys.FRAME_RATE_CAP.equals(key)) return;
+        title = SettingKeys.alias(key);
         // Folder paths, chosen names and device names are data, even when they resemble a label.
         if (("Folders".equals(place.group) && !"Folders".equals(title) && !"Add folder".equals(title) && !"Rescan".equals(title))
                 || "Users".equals(title)) return;
@@ -586,6 +590,7 @@ public final class SettingsPage {
     }
 
     private static void translate(TextView label, String title) {
+        title = SettingKeys.alias(title);
         String raw = label.getText().toString();
         if ("GPU driver".equals(title) && !"System".equals(raw)) return;
         if ("Controllers".equals(title) && !raw.startsWith("No controller connected.")) return;
@@ -1072,7 +1077,7 @@ public final class SettingsPage {
         SettingsSections.Place p = SettingsSections.place(title, "Library");
         localize(row, title, p);
         likeUpstream(row);
-        places.put(row, new Explained(title, p));
+        places.put(row, new Explained(SettingKeys.id(title), p));
         rowIcon(row);
         watch(row);
     }
@@ -1322,7 +1327,7 @@ public final class SettingsPage {
             for (int i = 0; i < shown; i++) {
                 AdvancedPort.Hit h = adv.get(i);
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
+                        .value(h.tryIf.isEmpty() ? null : ui(a, R.string.home_try_this_if, h.tryIf)).chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, "settings");
                 card.addView(r.view);

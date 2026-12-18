@@ -19,31 +19,41 @@ import java.util.regex.Pattern;
 public final class AppText {
     private AppText() {}
 
-    private static volatile Map<String, String> dictionary;
+    /** Localize the APK's own text, including dialogs and services outside the main activity on Android 12. */
+    public static String ui(Context c, int id) {
+        return AppLanguage.resources(c).getString(id);
+    }
+
+    public static String ui(Context c, int id, Object... args) {
+        return AppLanguage.resources(c).getString(id, args);
+    }
+
+    private static volatile Map<String, Integer> dictionary;
     private static final Pattern STEP = Pattern.compile("Step ([0-9]+) of ([0-9]+)");
-    private static final Pattern FOUND = Pattern.compile("([0-9]+) games? found");
+    private static final Pattern FOUND = Pattern.compile("([0-9]{1,9}) games? found");
     // Separators in the launcher's original English values.
     private static final char MIDDLE_DOT = '·';
     private static final String SEPARATOR = " " + MIDDLE_DOT + " ";
     private static final Pattern OVERLAY = Pattern.compile("On" + SEPARATOR + "([0-9]+) of ([0-9]+) items");
-    private static final Pattern SCANNING = Pattern.compile("Looking in ([0-9]+) folders?…");
-    private static final Pattern SCANNED = Pattern.compile("Done: ([0-9]+) games? in your library[.] Tap to read the folders again[.]");
+    private static final Pattern SCANNING = Pattern.compile("Looking in ([0-9]{1,9}) folders?…");
+    private static final Pattern SCANNED = Pattern.compile("Done: ([0-9]{1,9}) games? in your library[.] Tap to read the folders again[.]");
     private static final Pattern FRAME_RATE = Pattern.compile("([0-9]{1,4}) fps");
-    private static final Pattern COUNT = Pattern.compile("([0-9]+) (seconds?|saves?|Miis?, shared by every user)");
+    private static final Pattern COUNT = Pattern.compile("([0-9]{1,9}) (seconds?|saves?|Miis?, shared by every user)");
 
-    private static Map<String, String> terms(Resources r) {
-        Map<String, String> ready = dictionary;
+    private static Map<String, Integer> terms(Resources r) {
+        Map<String, Integer> ready = dictionary;
         if (ready != null) return ready;
         synchronized (AppText.class) {
             if (dictionary != null) return dictionary;
-            Map<String, String> values = new HashMap<>();
-            try (XmlResourceParser xml = r.getXml(R.xml.ui_zh_hans)) {
+            Map<String, Integer> values = new HashMap<>();
+            try (XmlResourceParser xml = r.getXml(R.xml.ui_labels)) {
                 while (xml.next() != XmlResourceParser.END_DOCUMENT) {
                     if (xml.getEventType() != XmlResourceParser.START_TAG) continue;
                     String key = xml.getAttributeValue(null, "key");
                     if (key == null) continue;
-                    if ("help".equals(xml.getName())) key = "help/" + key;
-                    values.put(key, xml.getAttributeValue(null, "value"));
+                    values.put(key, xml.getAttributeResourceValue(null, "text", 0));
+                    int help = xml.getAttributeResourceValue(null, "help", 0);
+                    if (help != 0) values.put("help/" + key, help);
                 }
             } catch (IOException | XmlPullParserException e) {
                 throw new IllegalStateException("Invalid launcher translations", e);
@@ -53,37 +63,47 @@ public final class AppText {
         }
     }
 
+    // Only use this adapter for the fixed names and messages returned by the platform-independent models.
+    // File paths, user input, game titles and hardware names go straight to the view.
     public static String display(Context c, String english) {
-        if (english == null || english.isEmpty() || !AppLanguage.chinese(c)) return english;
-        Resources r = AppLanguage.resources(c);
-        String translated = terms(r).get(english);
-        if (translated != null) return translated;
+        if (english == null || english.isEmpty()) return english;
+        return display(AppLanguage.resources(c), english);
+    }
+
+    private static String display(Resources r, String english) {
+        Integer id = terms(r).get(english);
+        if (id != null) return r.getString(id);
         String prefix = "Phone's language" + SEPARATOR;
         if (english.startsWith(prefix))
-            return display(c, "Phone's language") + "（" + display(c, english.substring(prefix.length())) + "）";
+            return r.getString(R.string.ui_device_language, display(r, english.substring(prefix.length())));
         Matcher m = FRAME_RATE.matcher(english);
         if (m.matches()) return r.getString(R.string.setting_frame_rate_value, Integer.parseInt(m.group(1)));
         m = COUNT.matcher(english);
         if (m.matches()) {
             String unit = m.group(2);
-            return m.group(1) + (unit.startsWith("second") ? " 秒" : unit.startsWith("save") ? " 个存档" : " 个 Mii，由所有用户共享");
+            return count(r, unit.startsWith("second") ? R.plurals.ui_seconds
+                    : unit.startsWith("save") ? R.plurals.ui_saves : R.plurals.ui_miis, m.group(1));
         }
         m = STEP.matcher(english);
         if (m.matches()) return r.getString(R.string.look_setup_step, m.group(1), m.group(2));
         m = FOUND.matcher(english);
-        if (m.matches()) return r.getString(R.string.look_setup_games_found, m.group(1));
+        if (m.matches()) return count(r, R.plurals.ui_found, m.group(1));
         m = OVERLAY.matcher(english);
-        if (m.matches()) return "已开启 " + m.group(1) + " / " + m.group(2) + " 项";
+        if (m.matches()) return r.getString(R.string.ui_overlay_items, m.group(1), m.group(2));
         m = SCANNING.matcher(english);
-        if (m.matches()) return "正在扫描 " + m.group(1) + " 个文件夹…";
+        if (m.matches()) return count(r, R.plurals.ui_scanning, m.group(1));
         m = SCANNED.matcher(english);
-        if (m.matches()) return "游戏库中有 " + m.group(1) + " 款游戏。点按可重新扫描。";
-        if (english.startsWith("What is new in ")) return english.substring("What is new in ".length()) + " 版更新内容";
+        if (m.matches()) return count(r, R.plurals.ui_scanned, m.group(1));
+        if (english.startsWith("What is new in ")) return r.getString(R.string.ui_whats_new, english.substring("What is new in ".length()));
         if (english.startsWith("Peanuts Native ") && english.endsWith(SEPARATOR + "release app only"))
-            return english.replace("release app only", "仅限正式版");
-        if (english.startsWith("Firmware added from ")) return "固件来源：" + english.substring("Firmware added from ".length());
-        if (english.startsWith("On" + SEPARATOR)) return "已开启 " + english.substring(2 + SEPARATOR.length());
+            return r.getString(R.string.ui_release_only, english.substring(0, english.lastIndexOf(SEPARATOR)));
+        if (english.startsWith("Firmware added from ")) return r.getString(R.string.ui_firmware_source, english.substring("Firmware added from ".length()));
+        if (english.startsWith("On" + SEPARATOR)) return r.getString(R.string.ui_on_detail, english.substring(2 + SEPARATOR.length()));
         return english;
+    }
+
+    private static String count(Resources r, int id, String number) {
+        return r.getQuantityString(id, Integer.parseInt(number), number);
     }
 
     public static String[] labels(Context c, String[] english) {
@@ -92,13 +112,25 @@ public final class AppText {
         return out;
     }
 
-    static String help(Context c, String key, String fallback) {
-        return AppLanguage.chinese(c) ? terms(c.getResources()).getOrDefault("help/" + key, fallback) : fallback;
+    static String position(Context c, String place) {
+        int at = place.indexOf(" of ");
+        return at < 0 ? place : ui(c, R.string.library_position, place.substring(0, at), place.substring(at + 4));
     }
 
-    static String search(Resources zh, String key, String section, String group) {
-        Map<String, String> words = terms(zh);
-        return words.getOrDefault(key, "") + " " + words.getOrDefault(section, "") + " "
-                + words.getOrDefault(group, "") + " " + words.getOrDefault("help/" + key, "");
+    static String help(Context c, String key, String fallback) {
+        Resources r = AppLanguage.resources(c);
+        Integer id = terms(r).get("help/" + key);
+        return id == null ? fallback : r.getString(id);
+    }
+
+    static String search(Resources r, String key, String section, String group, CharSequence value) {
+        Map<String, Integer> words = terms(r);
+        StringBuilder text = new StringBuilder();
+        for (String word : new String[]{key, section, group, "help/" + key}) {
+            Integer id = words.get(word);
+            if (id != null) text.append(' ').append(r.getString(id));
+        }
+        if (value != null && value.length() != 0) text.append(' ').append(display(r, value.toString()));
+        return text.toString();
     }
 }

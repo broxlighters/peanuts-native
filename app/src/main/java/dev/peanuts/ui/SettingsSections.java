@@ -149,6 +149,7 @@ public final class SettingsSections {
      * version in brackets, cut to fit when the name is still long; the page itself keeps the full value. Other values as they are
      */
     static CharSequence shorten(String title, CharSequence v) {
+        title = SettingKeys.alias(title);
         if (v == null) return null;
         String t = v.toString();
         if (title.equals("Played")) {
@@ -191,6 +192,7 @@ public final class SettingsSections {
 
     /** Whether the row's icon follows its value (BY_VALUE) */
     public static boolean followsValue(String title) {
+        title = SettingKeys.alias(title);
         for (String[] r : BY_VALUE) if (r[0].equals(title)) return true;
         return false;
     }
@@ -200,6 +202,7 @@ public final class SettingsSections {
      * place's), null for a row the table does not know
      */
     public static String icon(Place p, String title, CharSequence value, Boolean on) {
+        title = SettingKeys.alias(title);
         for (String[] r : BY_VALUE) {
             if (!r[0].equals(title)) continue;
             String now = on != null ? (on ? "on" : "off") : value == null ? "" : value.toString();

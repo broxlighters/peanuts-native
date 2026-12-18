@@ -5,4 +5,7 @@
     <item name="ui_language_resources" type="id" />
     <item name="settings_cap_fps" type="id" />
     <item name="settings_choice_value" type="id" />
+    <item name="overlay_master" type="id" />
+    <item name="overlay_item" type="id" />
+    <item name="game_reset" type="id" />
 </resources>

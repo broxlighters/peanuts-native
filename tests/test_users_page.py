@@ -4,7 +4,12 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from packer.tests.android_text import with_labels
 
 REPO = Path(__file__).resolve().parents[1]
 USERS = REPO / 'app/src/main/java/dev/peanuts/users'
@@ -28,8 +33,8 @@ class AlwaysSaysWhatItDoes(unittest.TestCase):
     checked on the JVM above). The texts say so: the switch's line and the Who's playing? setting name both questions"""
 
     def setUp(self):
-        self.activity = (USERS / 'WhoPlaysActivity.java').read_text(encoding='utf-8')
-        self.page = (USERS / 'UsersPage.java').read_text(encoding='utf-8')
+        self.activity = with_labels((USERS / 'WhoPlaysActivity.java').read_text(encoding='utf-8'))
+        self.page = with_labels((USERS / 'UsersPage.java').read_text(encoding='utf-8'))
 
     def test_always_is_dont_ask(self):
         play = self.activity[self.activity.index('private void play()'):]

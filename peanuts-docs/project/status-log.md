@@ -358,3 +358,17 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
   help, value and accessibility checks. The first Android 12 run timed out on the key that opens Settings.
   The isolated rerun, renamed build and final build passed. The cause remains unknown. No crash was logged.
   No game ran.
+
+- 2026-12-18 (launcher language, [phase 2](../development/android/app-languages.md#migration-progress)).
+  The existing launcher screens, settings, first-run flow, game pages, dialogs, overlay controls, user and
+  controller pages, builds, mods, updates, help and diagnostics now use localized Android resources for
+  their fixed UI text. English and Simplified Chinese resource files keep matching keys and format arguments.
+  Controls and actions that could change with translation use stable view IDs or state.
+  The release app was not installed or opened. The isolated debug package uses a fake pack engine and no
+  player game files or saves.
+
+  The app built successfully. Resource checks cover 3,298 entries. Android 12 and 14 emulators passed the
+  language, search, page and relaunch probes. An isolated test package on an AYANEO Pocket FIT running
+  Android 14 passed 12 probes, including Chinese and English search, language switching, system-language
+  following and relaunch. The relevant test suite ran 550 tests with 2 skipped and no failures. No game was launched.
+  The physical-device run did not test gameplay or the second screen.

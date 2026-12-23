@@ -71,6 +71,18 @@ class Base(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn('private data in changed files', r.stdout)
 
+    def test_android_storage_alias_is_not_a_private_mount(self):
+        self.commit('source.java', 'String root = "/mnt/sdcard/ROMs";')
+        r = self.check(self.base)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_android_alias_does_not_hide_a_private_mount(self):
+        local_mount = '/mnt/' + 'sd' + '/private'
+        self.commit('source.java', 'String[] roots = {"/mnt/sdcard", "' + local_mount + '"};')
+        r = self.check(self.base)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('private data in changed files', r.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

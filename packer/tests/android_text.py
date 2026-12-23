@@ -52,6 +52,7 @@ public final class AppText {
     public static String ui(android.content.Context c, int id, Object... args) {
         return c.getString(id, args);
     }
+    public static String display(android.content.Context c, String english) { return english; }
 }
 """, encoding="utf-8")
     return [str(r), str(ui)]

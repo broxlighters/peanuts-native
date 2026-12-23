@@ -158,4 +158,8 @@
     <string name="setting_developer_adb_control_help">Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.</string>
     <string name="setting_developer_developer_view_title">Developer view</string>
     <string name="setting_developer_developer_view_help">Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu\'s tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one.</string>
+    <string name="setting_graphics_learn_shaders_title">Learn shaders while playing</string>
+    <string name="setting_graphics_learn_shaders_help">Remembers the effects a game uses while you play and makes them ready before its next start. From the second start on, objects no longer show up late because of them. A game can have its own choice: the Peanuts tab of the in-game menu.</string>
+    <string name="setting_screens_arrange_screens_title">Arrange screens</string>
+    <string name="setting_screens_arrange_screens_help">Where a game\'s picture sits when it leaves black bars: drag it where you want it. Kept for each screen shape, for all games. In a game, with the companion beside it, Arrange screens moves and resizes both.</string>
 </resources>

@@ -109,6 +109,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private long settleUntil;
     private final Map<Integer, Long> downAt = new HashMap<>();
     private long quitDown;
+    private final BackAsMinus minus = new BackAsMinus();
     private final Set<Integer> pageDown = new HashSet<>();   // keys that went down on the page: only their release acts (not one held over from the set-up); in Test every button, the keys held
     private TextView testLine;     // Test every button: what was pressed last
     private TextView statusText;
@@ -481,7 +482,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             View buttons = item(ui(ControllersActivity.this, R.string.controls_buttons), buttonsLine(s), v -> { mode = BUTTONS; render(); });
             list.addView(buttons);
             list.addView(item(s.setUp ? ui(ControllersActivity.this, R.string.controls_set_up_again) : ui(ControllersActivity.this, R.string.label_set_up), s.setUp ? ui(ControllersActivity.this, R.string.controls_press_each_button_once) : ui(ControllersActivity.this, R.string.controls_not_set_up_yet_press_each), v -> startWizard(d)));
-            list.addView(item(ui(ControllersActivity.this, R.string.controls_sticks), ui(ControllersActivity.this, R.string.controls_dead_zone_and, PadSetup.percent(s.dzLeft), PadSetup.percent(s.dzRight)), v -> { mode = STICKS; render(); }));
+            list.addView(item("Sticks", "Dead zone " + PadSetup.percent(s.dzLeft) + " and " + PadSetup.percent(s.dzRight) + (s.invert() == 0 ? "" : ". Right stick inverted"), v -> { mode = STICKS; render(); }));
             rumbleActive = vibrator(d) != null;
             rumbleRow = setting(ui(ControllersActivity.this, R.string.controls_rumble), rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? ui(ControllersActivity.this, R.string.controls_not_while_the_ayn_thors_mapping) : ui(ControllersActivity.this, R.string.controls_not_on_this_controller), rumbleActive ? v -> rumble(d) : null);
             list.addView(rumbleRow.view);
@@ -914,7 +915,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         InputDevice d = shown();
         PadSetup s = PadPrefs.get(this, d);
         content.addView(PUi.header(this, PUi.back(this, v -> { mode = PAGE; render(); }), ui(ControllersActivity.this, R.string.controls_sticks), ui(ControllersActivity.this, R.string.controls_player_3, (player + 1), name(d)),
-                PUi.button(this, ui(ControllersActivity.this, R.string.game_reset), PUi.Kind.QUIET, v -> { PadSetup t = PadPrefs.get(this, d); t.dzLeft = t.dzRight = -1; t.rangeLeft = t.rangeRight = 1; PadPrefs.put(this, d, t); render(); })));
+                PUi.button(this, "Reset", PUi.Kind.QUIET, v -> { PadSetup t = PadPrefs.get(this, d); t.dzLeft = t.dzRight = -1; t.rangeLeft = t.rangeRight = 1; t.invertRightX = t.invertRightY = false; PadPrefs.put(this, d, t); render(); })));
         boolean land = land();
         LinearLayout row = land ? PUi.row(this) : content;
         if (land) { row.setGravity(Gravity.TOP); PUi.add(content, row, 8); }
@@ -938,6 +939,10 @@ public final class ControllersActivity extends Activity implements InputManager.
                 PadSetup t = PadPrefs.get(this, d); if (st == 0) t.rangeLeft = v / 100f; else t.rangeRight = v / 100f; PadPrefs.put(this, d, t);
                 stickViews[st].range = v / 100f; stickViews[st].invalidate();
             }));
+            if (i == 1) {
+                card.addView(invert("Invert up / down", "Up looks down in games", s.invertRightY, on -> { PadSetup t = PadPrefs.get(this, d); t.invertRightY = on; PadPrefs.put(this, d, t); }));
+                card.addView(invert("Invert left / right", "Left looks right in games", s.invertRightX, on -> { PadSetup t = PadPrefs.get(this, d); t.invertRightX = on; PadPrefs.put(this, d, t); }));
+            }
             if (land) {
                 LinearLayout.LayoutParams lp = PUi.weight();
                 if (i == 1) lp.leftMargin = PUi.dp(this, 12);
@@ -946,6 +951,15 @@ public final class ControllersActivity extends Activity implements InputManager.
         }
         PUi.add(content, PUi.small(this, ui(ControllersActivity.this, R.string.controls_the_dot_is_your_stick_right)), 12);
         second(c -> testHalf(c, d, ui(ControllersActivity.this, R.string.controls_press_anything_to_test_it_what)));
+    }
+
+    /** A switch of the right stick's card: one axis turned over for games (the circle above keeps showing the stick as it is) */
+    private View invert(String title, String value, boolean on, java.util.function.Consumer<Boolean> set) {
+        PUi.Setting r = setting(title, value, null);
+        r.toggle(this, on, (b, now) -> { set.accept(now); Feel.toggled(b, now); });
+        r.view.setOnClickListener(v -> r.toggle.toggle());
+        r.view.setFocusable(true);
+        return r.view;
     }
 
     private View slider(String label, int value, int min, int max, java.util.function.IntConsumer set) {
@@ -1258,9 +1272,11 @@ public final class ControllersActivity extends Activity implements InputManager.
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         InputDevice d = active();
         boolean mine = d != null && e.getDeviceId() == d.getId();
+        KeyEvent pad = mine ? minus.key(e, true) : e;   // a controller without a Select button has its − on Back (#2983)
+        if (mine) for (PadView v : views) v.key(pad);
+        if (mode == TEST || mode == WIZARD || mode == DONE || mode == BUTTONS && capture != null) e = pad;   // a button is asked for; else its Back goes back
         int code = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, first = down && e.getRepeatCount() == 0;
-        if (mine) for (PadView v : views) v.key(e);
         if (mode == TEST) {   // every press of the shown controller only lights up; + and − held together leave
             if (!mine) return code == KeyEvent.KEYCODE_BACK ? super.dispatchKeyEvent(e) : true;   // the system's Back (a gesture) still leaves
             if ((e.getFlags() & KeyEvent.FLAG_FALLBACK) != 0) return true;

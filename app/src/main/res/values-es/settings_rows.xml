@@ -158,4 +158,8 @@
     <string name="setting_developer_adb_control_help">Permite que los comandos adb agreguen juegos, inicien, preparen e instalen controladores de GPU. Actívelo solo mientras usa adb.</string>
     <string name="setting_developer_developer_view_title">Vista de desarrollador</string>
     <string name="setting_developer_developer_view_help">Muestra los mensajes que solo los evaluadores necesitan, como un interruptor desconocido o un comando adb ignorado, y las palabras de herramientas del menú del juego. Desactivado, esos mensajes van solo al registro y el menú del juego lo dice en palabras sencillas. Activado para una aplicación instalada antes de esta versión, desactivado para una nueva.</string>
+    <string name="setting_graphics_learn_shaders_title">Aprende sombreadores mientras juegas</string>
+    <string name="setting_graphics_learn_shaders_help">Recuerda los efectos que usa el juego mientras juegas y los prepara antes del próximo inicio. Desde el segundo inicio, los objetos dejan de aparecer tarde por ese motivo. Cada juego puede tener su propia opción en la pestaña Peanuts del menú del juego.</string>
+    <string name="setting_screens_arrange_screens_title">Organizar pantallas</string>
+    <string name="setting_screens_arrange_screens_help">Arrastra la imagen del juego a donde quieras cuando deje barras negras. Se guarda para todos los juegos según la forma de la pantalla. Durante el juego, si el acompañante está al lado, puedes mover y cambiar el tamaño de ambos.</string>
 </resources>

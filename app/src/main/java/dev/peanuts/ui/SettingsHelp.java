@@ -61,6 +61,7 @@ public final class SettingsHelp {
         put(m, "Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. ZeroFG is built in. LSFG uses your own Lossless.dll.", "Off");
         put(m, "Frame generation options", "The target frame rate, the frames added for each game frame and, for LSFG, the motion estimation size. Pick Lossless.dll is here too.", "Fixed, 2x");
         put(m, "Use fast cores", "Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.", "Off");
+        put(m, "Learn shaders while playing", "Remembers the effects a game uses while you play and makes them ready before its next start. From the second start on, objects no longer show up late because of them. A game can have its own choice: the Peanuts tab of the in-game menu.", "On");
         put(m, "Overlay", "Shows the frame rate and other values over the game. Tap the row to pick what it shows.", "On");
         // Controls
         put(m, "Controllers", "Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.", null);
@@ -73,10 +74,11 @@ public final class SettingsHelp {
         put(m, "Swap screens", "Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.", "Off");
         put(m, "Match main screen brightness", "While a companion shows, its screen follows the brightness of the main screen. Off leaves each screen's brightness to Android, so the second screen keeps its own. From the next game start.", "Off");
         put(m, "Dual-screen companions", "Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.", null);
-        put(m, "Companion beside the game", "On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.", "On");
+        put(m, "Companion beside the game", "On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.", "Off, on a handheld with its own controls On");
         put(m, "Companion on a TV", "While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.", "Off");
         put(m, "TV and monitors", "What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.", "System");
         put(m, "Screen rotation", "Whether a game keeps the screen in landscape (either side, or one fixed side), or turns with the phone.", "Landscape");
+        put(m, "Arrange screens", "Where a game's picture sits when it leaves black bars: drag it where you want it. Kept for each screen shape, for all games. In a game, with the companion beside it, Arrange screens moves and resizes both.", "Centre");
         put(m, "Keep the screen on while preparing", "Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.", "On");
         // Users
         put(m, "Users", "The console's users, each with saves of their own, and the one games start with.", "Player");

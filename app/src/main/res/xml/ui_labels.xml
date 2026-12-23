@@ -92,6 +92,7 @@
     <label key="Frame rate cap" text="@string/setting_frame_rate_cap_title" />
     <label key="Frame generation" text="@string/setting_graphics_frame_generation_title" help="@string/setting_graphics_frame_generation_help" />
     <label key="Use fast cores" text="@string/setting_graphics_use_fast_cores_title" help="@string/setting_graphics_use_fast_cores_help" />
+    <label key="Learn shaders while playing" text="@string/setting_graphics_learn_shaders_title" help="@string/setting_graphics_learn_shaders_help" />
     <label key="Overlay" text="@string/setting_graphics_overlay_title" help="@string/setting_graphics_overlay_help" />
     <label key="On-screen controller" text="@string/setting_controls_on_screen_controller_title" help="@string/setting_controls_on_screen_controller_help" />
     <label key="Controller: in-game panel" text="@string/setting_controls_controller_in_game_panel_title" help="@string/setting_controls_controller_in_game_panel_help" />
@@ -105,6 +106,7 @@
     <label key="Dual-screen companions" text="@string/setting_screens_dual_screen_companions_title" help="@string/setting_screens_dual_screen_companions_help" />
     <label key="TV and monitors" text="@string/setting_screens_tv_and_monitors_title" help="@string/setting_screens_tv_and_monitors_help" />
     <label key="Screen rotation" text="@string/setting_screens_screen_rotation_title" help="@string/setting_screens_screen_rotation_help" />
+    <label key="Arrange screens" text="@string/setting_screens_arrange_screens_title" help="@string/setting_screens_arrange_screens_help" />
     <label key="Keep the screen on while preparing" text="@string/setting_screens_stay_awake_title" help="@string/setting_screens_stay_awake_help" />
     <label key="Miis" text="@string/setting_users_miis_title" help="@string/setting_users_miis_help" />
     <label key="amiibo" text="@string/setting_users_amiibo_title" help="@string/setting_users_amiibo_help" />
@@ -593,6 +595,20 @@
     <label key="Player" text="@string/label_player" />
     <label key="Grid" text="@string/label_grid" />
     <label key="Classic" text="@string/label_classic" />
+    <label key="Pill" text="@string/screens_pill" />
+    <label key="Table" text="@string/screens_table" />
+    <label key="Minimal" text="@string/screens_minimal" />
+    <label key="Full" text="@string/screens_full" />
+    <label key="Position" text="@string/screens_position" />
+    <label key="Size" text="@string/screens_size" />
+    <label key="Battery" text="@string/screens_battery" />
+    <label key="Power" text="@string/screens_power" />
+    <label key="Cover" text="@string/game_cover" />
+    <label key="1% low" text="@string/screens_1_low" />
+    <label key="CPU clock" text="@string/screens_cpu_clock" />
+    <label key="Frame rate and frame time" text="@string/overlay_fps" />
+    <label key="Top centre" text="@string/label_top_center" />
+    <label key="Bottom centre" text="@string/label_bottom_center" />
     <label key="Home view" text="@string/look_home" />
     <label key="Theme" text="@string/look_theme" />
     <label key="App language" text="@string/ui_language_title" />

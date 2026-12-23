@@ -384,6 +384,8 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(AppText.display(this, "Cancel"), null).show());
         rot.value(rotationLabel(Prefs.rotation(this)));
         play.addView(rot.view);
+        play.addView(new Ui.Setting(this, "", "Arrange screens", v -> TouchEditor.arrange(this)).chevron(this)
+                .value("Where the game sits on this screen").view);
         // How a controller opens the in-game panel (PadPanel); the panel opens by touch with a swipe in from the right edge or Back
         Ui.Setting padPanel = new Ui.Setting(this, "🎛️", "Controller: in-game panel", null).chevron(this);
         padPanel.view.setOnClickListener(v -> new dev.peanuts.ui.Sheet(this).setTitle(AppText.display(this, "Open the in-game panel with a controller"))
@@ -401,6 +403,8 @@ public final class MainActivity extends Activity {
         perf.addView(ResScale.defaultRow(this).view);   // Resolution scale's default for every game
         perf.addView(new Ui.Setting(this, "🚀", "Use fast cores", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
                 .value("Keeps the busiest threads off the small cores").view);
+        perf.addView(new Ui.Setting(this, "✨", "Learn shaders while playing", null).toggle(this, dev.peanuts.PeanutsPrefs.learnShaders(this), (b, on) -> dev.peanuts.PeanutsPrefs.learnShaders(this, on))
+                .value("For all games. A game can have its own choice in the in-game menu").view);
         // the Xbox button label swap row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
         upsRow = new Ui.Setting(this, "🔍", "Upscaler", v -> pick("Upscaler", GameUpscaler.MODES, GameUpscaler.mode(this), w -> GameUpscaler.modeDefault(this, w))).chevron(this);
         perf.addView(upsRow.view);
@@ -419,6 +423,7 @@ public final class MainActivity extends Activity {
         drsRow = new Ui.Setting(this, "📐", "Dynamic resolution", v -> DrsSlider.dialog(this, "", Prefs.drs(this), null, true, w -> Prefs.drsDefault(this, w),
                 this::refreshSettings)).chevron(this);
         perf.addView(drsRow.view);
+        if (!Profile.anyDrs()) drsRow.view.setVisibility(View.GONE);   // as Resolution's: no game with drs_ctl rows, so the default would do nothing (GitHub #3484)
         // Frame generation as the Upscaler: the generator picked from a list (Off, ZeroFG, LSFG), and its options in a row of their own while one is chosen
         lsfgRow = new Ui.Setting(this, "✨", "Frame generation", v -> {
             if (!BuildConfig.NX_LSFG) { frameGen(); return; }
@@ -537,9 +542,8 @@ public final class MainActivity extends Activity {
         updateRow.value(ui(MainActivity.this, R.string.home_peanuts_native, Updater.version(this), (Updater.available(this) ? "" : ui(MainActivity.this, R.string.home_release_app_only))));   // PEANUTS: rebrand
         boolean ov = Prefs.overlay(this);
         if (overlayRow.toggle.isChecked() != ov) overlayRow.toggle.setChecked(ov);
-        int n = 0;
-        for (dev.peanuts.overlay.HudSettings.Item it : Overlay.ITEMS) if (Prefs.overlayItem(this, it.key)) n++;   // PEANUTS: same keys as the overlay editor
-        overlayRow.value(ov ? ui(MainActivity.this, R.string.home_on_of_items, n, Overlay.ITEMS.length) : ui(MainActivity.this, R.string.setting_off));
+        int level = dev.peanuts.overlay.HudSettings.level(this);
+        overlayRow.value(dev.peanuts.overlay.HudSettings.LEVELS[level] + (level == dev.peanuts.overlay.HudSettings.CUSTOM ? ", " + dev.peanuts.overlay.HudSettings.count(this) + " lines" : ""));
         resRow.value(resLabel());
         capRow.value(SettingsText.updateCap(capRow.view, Prefs.fpsCap(this)));
         upsRow.value(GameUpscaler.MODES[GameUpscaler.mode(this)]);
@@ -893,6 +897,7 @@ public final class MainActivity extends Activity {
             String restamped = Pack.restamp(new File(g.packDir), g.titleId);
             if (restamped != null) android.util.Log.i("nxnative", g.titleId + ": shader library v-" + restamped + " taken over as v-" + BuildConfig.NX_DMSH_VK_CHAIN + " (restamp)");
             Problem problem = problem(g);
+            String saveOverlap = Folders.saveOverlap(this, g);
             Boolean ok = null;
             if (problem == null) try { ok = PackCheck.code(this, Pack.read(new File(g.packDir)), new File(g.gameDir)); } catch (IOException e) { ok = null; }
             Boolean code = ok;
@@ -936,6 +941,12 @@ public final class MainActivity extends Activity {
                 }
                 if (problem != null && problem.legacy) {   // Play stays Play; a chip says why the shaders want one more update
                     TextView n = Ui.warnChip(this, ui(MainActivity.this, R.string.home_shaders_need_one_update), ui(MainActivity.this, R.string.home_shaders_need_one_update), ShaderLibs.LEGACY_WARNING);
+                    LinearLayout.LayoutParams wl = Ui.wrap();
+                    wl.topMargin = dp(6);
+                    info.addView(n, wl);
+                }
+                if (saveOverlap != null) {   // Play stays Play; a chip tells the player where to pick another save folder
+                    TextView n = Ui.warnChip(this, "Save folder overlaps game", "Save folder overlaps game files", saveOverlap);
                     LinearLayout.LayoutParams wl = Ui.wrap();
                     wl.topMargin = dp(6);
                     info.addView(n, wl);
@@ -1590,9 +1601,27 @@ public final class MainActivity extends Activity {
                 packProblem(g, cut > 0 ? bad.substring(0, cut) : bad, cut > 0 ? bad.substring(cut + 2) : "", pickPack);
                 return;
             }
-            if (!playAnyway.contains(g.gameDir)) {
-                Ui.explain(this, ui(MainActivity.this, R.string.home_untested_game_version), b.message + "\n\n" + PrepareText.ANYWAY_WARNING, ui(MainActivity.this, R.string.home_pack_3, b.detail, g.packDir))
-                        .setPositiveButton(ui(MainActivity.this, R.string.home_play_anyway), (d, w) -> { playAnyway.add(g.gameDir); launch(g); })
+            String rememberKey = UntestedVersionSkip.preferenceKey(Game.key(g));
+            boolean remembered = rememberKey != null && Prefs.of(this).getBoolean(rememberKey, false);
+
+            if (!remembered && !playAnyway.contains(g.gameDir)) {
+                dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
+                box.text(b.message + "\n\n" + PrepareText.ANYWAY_WARNING);
+                box.add(Ui.details(this, b.detail + "\nPack: " + g.packDir), dev.peanuts.ui.Sheet.LABEL);
+
+                android.widget.CheckBox again = new android.widget.CheckBox(this);
+                again.setText("Don't show for this game version again");
+                if (rememberKey == null) again.setEnabled(false);
+                box.group(again);
+
+                new dev.peanuts.ui.Sheet(this).setTitle("Untested game version")
+                        .setView(box)
+                        .setPositiveButton("Play anyway", (d, w) -> {
+                            if (again.isChecked() && rememberKey != null)
+                                Prefs.of(this).edit().putBoolean(rememberKey, true).apply();
+                            playAnyway.add(g.gameDir);
+                            launch(g);
+                        })
                         .setNegativeButton(ui(MainActivity.this, R.string.look_cancel), null).show();
                 return;
             }

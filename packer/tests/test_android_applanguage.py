@@ -57,7 +57,11 @@ class Source(unittest.TestCase):
         self.assertIn("String language = GameSettings.phoneTag()", metadata)
         self.assertIn("Nacp.read(control, language)", metadata)
         self.assertNotIn("Nacp.phoneLanguage()", metadata)
-        self.assertIn("|locale|layoutDirection", self.read(REPO / "app/src/main", "AndroidManifest.xml"))
+        android = "{http://schemas.android.com/apk/res/android}"
+        manifest = ET.parse(REPO / "app/src/main/AndroidManifest.xml")
+        game = manifest.find(f".//activity[@{android}name='.GameActivity']")
+        self.assertIsNotNone(game)
+        self.assertIn("|locale|layoutDirection", game.get(android + "configChanges"))
 
     def test_ui_choice_leaves_console_and_game_choices_alone(self):
         language = self.read(UI, "AppLanguage.java")

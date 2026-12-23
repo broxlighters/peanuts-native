@@ -158,4 +158,8 @@
     <string name="setting_developer_adb_control_help">允許 ADB 命令新增遊戲、啟動準備工作和安裝 GPU 驅動程式，僅在使用時開啟。</string>
     <string name="setting_developer_developer_view_title">開發者檢視</string>
     <string name="setting_developer_developer_view_help">顯示面向測試人員的提示和遊戲內選單中的技術術語。關閉時詳細資訊仍會記錄在記錄中。</string>
+    <string name="setting_graphics_learn_shaders_title">在遊玩時學習著色器</string>
+    <string name="setting_graphics_learn_shaders_help">記住遊戲運行時使用的效果，並在下次啟動前準備好。從第二次啟動起，物件不再因此延遲顯示。可在遊戲內選單的 Peanuts 分頁為個別遊戲設定。</string>
+    <string name="setting_screens_arrange_screens_title">排列螢幕</string>
+    <string name="setting_screens_arrange_screens_help">當遊戲畫面留有黑邊時，可將畫面拖到所需位置。按螢幕形狀為所有遊戲儲存設定。遊戲運行時，如果伴侶在旁邊顯示，可以移動和調整兩者的大小。</string>
 </resources>

@@ -1,8 +1,6 @@
 package dev.peanuts.companion;
 
 import dev.peanuts.app.R;
-import static dev.peanuts.ui.AppText.ui;
-
 import android.app.Activity;
 import android.util.Log;
 import android.view.Gravity;
@@ -57,14 +55,11 @@ public final class CompanionBeside {
     /** Whether the game shares its screen with the companion now */
     public static boolean on() { return shown != null; }
 
-    /** Why Arrange screens cannot open now, for the in-game menu's row; null: it can */
-    public static String notArrangeable(Activity a) {
-        if (a != game) return ui(a, R.string.home_not_now);
-        if (!PeanutsPrefs.beside(a)) return ui(a, R.string.screens_off_in_settings);
-        if (!pad) return ui(a, R.string.screens_needs_a_controller);
-        if (!on()) return Companion.besideFree(a) ? ui(a, R.string.home_not_now) : ui(a, R.string.screens_not_beside_the_game);
-        return null;
-    }
+    /** Why Arrange screens cannot open now, for the in-game menu's row; null: it can (the game's picture alone while no companion is beside it) */
+    public static String notArrangeable(Activity a) { return a != game || !on() && picture() == null ? dev.peanuts.ui.AppText.ui(a, R.string.home_not_now) : null; }
+
+    /** The game's picture in its touch layer, for Arrange screens */
+    static ArrangeScreens.Picture picture() { return controls instanceof ArrangeScreens.Picture ? (ArrangeScreens.Picture) controls : null; }
 
     private static boolean wanted() { return game != null && pad && PeanutsPrefs.beside(game) && Companion.besideFree(game); }
 

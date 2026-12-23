@@ -834,6 +834,7 @@ public final class PnkStore {
             // Deterministic layer order: shaders (base then overlay), seeds, profile (checked game.tsv/patches.tsv last).
             for (File shaderDir : shaderDirs) {
                 copyNamed(kit, shaderDir, tmp, SHADER_TABLES);
+                joinShaderMap(shaderDir, tmp);
             }
             copyNamed(kit, new File(kit, "seeds"), tmp, SEEDS);
             copyModule(kit, new File(kit, "profile"), tmp, true);
@@ -960,6 +961,7 @@ public final class PnkStore {
             Arrays.fill(row, "");
             row[0] = kit.titleId;
             row[2] = "0";
+            row[3] = "unknown";   // .pnk packs check freshness via pnk.tsv (PnkStore.changedSince); multi-set kits have no single fixed inputs digest
             applyKitToRow(row, kitDir(pnkRoot, kit.titleId), kit, false);
             row[CODE_COLUMN] = "";   // a kit carries no code (no patches.py): Kits.overlay's rule for the games a build kit adds
             String line = String.join("\t", row);
@@ -976,6 +978,9 @@ public final class PnkStore {
         String builds = buildsColumnOf(kitRoot);
         if (!builds.isEmpty() || !superseding) {
             row[4] = builds;
+        }
+        if (!superseding || new File(kitRoot, "shaders").isDirectory()) {
+            row[3] = "unknown";   // a .pnk kit carrying shader tables validates freshness via pnk.tsv (PnkStore.changedSince), not an APK-baked inputs digest
         }
         Map<String, List<String[]>> rows = parseGameTsvTableRows(firstReadableInside(kitRoot, new File(kitRoot, "profile/game.tsv")));
         String status = firstColVal(rows, "status");
@@ -1442,6 +1447,25 @@ public final class PnkStore {
         String name = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
         if ((name.equals("game.tsv") || name.equals("patches.tsv")) && !(profile && rel.equals(name)))
             throw new IOException("The .pnk kit holds " + name + " outside its profile (" + rel + ")");
+    }
+
+    /** A map larger than one kit entry can be split into numbered files in the same shader set.
+     * Derive the count from the directory, so a missing part (even the last) cannot leave a partial map. */
+    private static void joinShaderMap(File shaderDir, File tmp) throws IOException {
+        if (!shaderDir.isDirectory()) return;
+        String[] parts = shaderDir.list((dir, name) -> name.startsWith("shader_map.part") && name.endsWith(".tsv"));
+        if (parts == null) throw new IOException("Cannot list shader set: " + shaderDir.getName());
+        if (parts.length == 0) return;
+        if (new File(shaderDir, "shader_map.tsv").exists())
+            throw new IOException("Shader set contains both shader_map.tsv and its parts");
+        try (OutputStream out = Files.newOutputStream(confinedChild(tmp, "shader_map.tsv").toPath())) {
+            for (int i = 1; i <= parts.length; i++) {
+                String name = "shader_map.part" + i + "-of-" + parts.length + ".tsv";
+                File part = confinedChild(shaderDir, name);
+                if (!isReadableInside(shaderDir, part)) throw new IOException("Missing or empty shader map part: " + name);
+                Files.copy(part.toPath(), out);
+            }
+        }
     }
 
     /** The files of a kit folder whose names are in `names`, at its top, into the game's folder; game.tsv or patches.tsv anywhere in it is refused */

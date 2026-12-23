@@ -158,4 +158,8 @@
     <string name="setting_developer_adb_control_help">Ermöglicht ADB-Befehlen das Hinzufügen von Spielen, das Starten, das Vorbereiten und Installieren von GPU-Treibern. Schalten Sie es nur ein, während Sie adb verwenden.</string>
     <string name="setting_developer_developer_view_title">Entwickleransicht</string>
     <string name="setting_developer_developer_view_help">Zeigt die Meldungen an, die nur Tester benötigen, z. B. einen unbekannten Schalter oder einen ignorierten ADB-Befehl, sowie die Werkzeugwörter des In-Game-Menüs. Wenn diese Option deaktiviert ist, werden diese Nachrichten nur im Protokoll gespeichert und im Menü im Spiel in einfachen Worten angezeigt. Ein für eine App, die vor dieser Version installiert wurde, aus für eine neue.</string>
+    <string name="setting_graphics_learn_shaders_title">Lernen Sie Shader beim Spielen</string>
+    <string name="setting_graphics_learn_shaders_help">Merkt sich die Effekte, die ein Spiel beim Spielen nutzt, und bereitet sie vor dem nächsten Start vor. Ab dem zweiten Start erscheinen Objekte deshalb nicht mehr verspätet. Jedes Spiel kann im Peanuts-Tab des Spielmenüs eine eigene Einstellung haben.</string>
+    <string name="setting_screens_arrange_screens_title">Bildschirme anordnen</string>
+    <string name="setting_screens_arrange_screens_help">Wenn das Spielbild schwarze Balken lässt, ziehe es an die gewünschte Position. Die Einstellung gilt für alle Spiele je nach Bildschirmform. Ist der Begleiter im Spiel daneben, können beide verschoben und in der Größe angepasst werden.</string>
 </resources>

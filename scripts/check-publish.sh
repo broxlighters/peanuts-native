@@ -32,7 +32,9 @@ MAC_HOME='/Users/[A-Za-z]'
 changed_files() {
     git diff -z --name-only --diff-filter=d "$since" HEAD -- . ':!third_party' ':!scripts/check-publish.sh' ':!scripts/install-hooks.sh' ':!packer/tests/test_log_digest.py'
 }
-hits=$(changed_files | xargs -0 grep -HnIE "$PRIV" 2>/dev/null | grep -vE '127\.0\.0\.1|0\.0\.0\.0')
+# /mnt/sdcard is a standard Android storage alias, unlike a local /mnt/sd mount.
+hits=$(changed_files | xargs -0 grep -HnIE "$PRIV" 2>/dev/null \
+    | sed -E 's#/mnt/sdcard([^[:alnum:]_.-]|$)#/sdcard\1#g' | grep -E "$PRIV" | grep -vE '127\.0\.0\.1|0\.0\.0\.0')
 mac_hits=$(changed_files | xargs -0 grep -HnE "$MAC_HOME" 2>/dev/null)
 hits=$(printf '%s\n%s\n' "$hits" "$mac_hits" | sed '/^$/d' | sort -u)
 [ -n "$hits" ] && { echo "private data in changed files (replace with a placeholder such as <work dir> or <device ip>):"; echo "$hits" | cut -c1-200; fail=1; }

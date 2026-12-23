@@ -294,13 +294,25 @@ public final class PeanutsPrefs {
     public static String pictureFor(Context c) { return of(c).getString("picture_for", null); }
     public static void pictureFor(Context c, String titleId) { of(c).edit().putString("picture_for", titleId).apply(); }
 
-    public static boolean motionReduced(Context c) { return of(c).getBoolean("motion_reduced", false); }
+    /** Settings › Graphics › Learn shaders while playing, for every game without a choice of its own (dev.peanuts.shaders.ShaderWatch.on). On by default.
+     *  commit: the game's process reads it at its start */
+    public static boolean learnShaders(Context c) { return of(c).getBoolean("learn_shaders", true); }
+    public static void learnShaders(Context c, boolean on) { of(c).edit().putBoolean("learn_shaders", on).commit(); }
+
+    /** Settings › App › Feel › Motion, and the in-game menu's Reduced motion: one setting in two files, since each process writes its own; the newer choice counts (as menuLayout) */
+    public static boolean motionReduced(Context c) {
+        SharedPreferences game = panel(c), launcher = of(c);
+        boolean inGame = game.contains("motion_reduced") && game.getLong("motion_reduced_at", 0) >= launcher.getLong("motion_reduced_at", 0);
+        return (inGame ? game : launcher).getBoolean("motion_reduced", false);
+    }
+    /** The in-game menu's switch (the game's process) */
+    public static void motionReducedInGame(Context c, boolean on) { panel(c).edit().putBoolean("motion_reduced", on).putLong("motion_reduced_at", System.currentTimeMillis()).apply(); }
     /** Settings › App › Look › Theme › Glass (dev.peanuts.ui.ThemeParts): the panels of every theme with a background as clear glass. Off by default */
     public static boolean glassPanels(Context c) { return of(c).getBoolean("glass_panels", false); }
     /** Whether the player set Glass themselves (choosing Lens turns it on until then) */
     public static boolean glassPanelsSet(Context c) { return of(c).contains("glass_panels"); }
     public static void glassPanels(Context c, boolean on) { of(c).edit().putBoolean("glass_panels", on).commit(); }
-    public static void motionReduced(Context c, boolean on) { of(c).edit().putBoolean("motion_reduced", on).apply(); }
+    public static void motionReduced(Context c, boolean on) { of(c).edit().putBoolean("motion_reduced", on).putLong("motion_reduced_at", System.currentTimeMillis()).apply(); }
     /** Settings > App > Extras > Smooth Experience (dev.peanuts.smooth.Smooth): the switch and each of its items (SmoothItems), on by default (SmoothItems.ON_BY_DEFAULT).
      *  commit, not apply: the game's process reads them at its start, which may come right after the change */
     public static boolean smooth(Context c) { return of(c).getBoolean("smooth", dev.peanuts.smooth.SmoothItems.ON_BY_DEFAULT); }
@@ -340,9 +352,20 @@ public final class PeanutsPrefs {
     public static void tvCompanion(Context c, boolean on) { of(c).edit().putBoolean("tv_companion", on).apply(); }
 
     /** Settings › Screens › Companion beside the game (CompanionBeside, #1013): on a device with one screen, with a controller connected, the companion shows
-     *  beside the game. On by default */
-    public static boolean beside(Context c) { return of(c).getBoolean("companion_beside", true); }
+     *  beside the game. On by default only on a handheld with controls of its own: elsewhere the on-screen controls are how most play, and the game keeps
+     *  the whole screen */
+    public static boolean beside(Context c) { return of(c).getBoolean("companion_beside", ownControls()); }
     public static void beside(Context c, boolean on) { of(c).edit().putBoolean("companion_beside", on).apply(); }
+
+    /** A gamepad that is part of the device (AYN's own says it is external) */
+    private static boolean ownControls() {
+        for (int id : android.view.InputDevice.getDeviceIds()) {
+            android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+            if (d != null && !d.isVirtual() && (d.getSources() & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD
+                    && dev.peanuts.controllers.PadKind.of(d.getVendorId(), d.getProductId(), d.getName(), d.isExternal()) == dev.peanuts.controllers.PadKind.HANDHELD) return true;
+        }
+        return false;
+    }
 
     /** A game's own arrangement beside its companion for one screen shape (Arrange screens; BesideLayout.save), null: the automatic one. In a file of its own,
      *  which only the game's process (:game) writes: kept in "peanuts", the launcher's copy of that file put its old contents back over it at its next write

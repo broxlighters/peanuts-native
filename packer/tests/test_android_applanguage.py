@@ -126,12 +126,12 @@ class Resources(unittest.TestCase):
                     self.assertEqual(counts["ui_" + key], ("plurals", [["%1$s"]]))
                 self.assertEqual(counts["ui_miis_in_file"], ("plurals", [["%1$s", "%2$s"]]))
 
-    def test_actions_do_not_depend_on_translated_button_text(self):
+    def test_actions_are_bound_to_callbacks(self):
         src = REPO / "app/src/main/java/dev/peanuts"
-        catalog = (src / "companion/CatalogActivity.java").read_text(encoding="utf-8")
-        self.assertIn("boolean remove = installed != null && installed.equals(item.version)", catalog)
-        self.assertIn("if (remove)", catalog)
-        self.assertNotIn("b.getText()", catalog)
+        ask = (src / "ui/KitAsk.java").read_text(encoding="utf-8")
+        self.assertIn("sheet.setPositiveButton(yes, (d, w) ->", ask)
+        self.assertIn("sheet.setNeutralButton(mid, (d, w) ->", ask)
+        self.assertNotIn("getText()", ask)
         self.assertIn("reset.setId(R.id.game_reset)", (src / "app/GameSettings.java").read_text(encoding="utf-8"))
         self.assertIn("v.getId() == R.id.game_reset", (src / "ui/GamePage.java").read_text(encoding="utf-8"))
 

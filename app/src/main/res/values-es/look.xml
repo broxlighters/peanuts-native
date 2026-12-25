@@ -3,6 +3,8 @@
     <string name="look_settings">Configuración</string>
     <string name="look_app">Aplicación</string>
     <string name="look_group">Apariencia</string>
+    <string name="label_for_your_games">Para tus juegos</string>
+    <string name="label_companions">Compañeros</string>
     <string name="look_home">Vista de inicio</string>
     <string name="look_theme">Tema</string>
     <string name="look_cancel">Cancelar</string>

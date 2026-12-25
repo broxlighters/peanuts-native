@@ -124,7 +124,7 @@ public final class AppLanguage {
         return r;
     }
 
-    static String value(Context c) {
+    public static String value(Context c) {
         String tag = selected(c);
         return tag.isEmpty() ? resources(c).getString(R.string.ui_language_system) : autonym(c, tag);
     }
@@ -141,7 +141,7 @@ public final class AppLanguage {
         return out;
     }
 
-    static void show(Activity a) {
+    public static void show(Activity a) {
         AppLanguagePolicy catalog = policy(a);
         Resources r = resources(a);
         new Sheet(a).setTitle(r.getString(R.string.ui_language_picker))

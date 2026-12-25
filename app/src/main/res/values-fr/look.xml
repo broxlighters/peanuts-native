@@ -3,6 +3,8 @@
     <string name="look_settings">Paramètres</string>
     <string name="look_app">Application</string>
     <string name="look_group">Apparence</string>
+    <string name="label_for_your_games">Pour vos jeux</string>
+    <string name="label_companions">Compagnons</string>
     <string name="look_home">Vue d\'accueil</string>
     <string name="look_theme">Thème</string>
     <string name="look_cancel">Annuler</string>

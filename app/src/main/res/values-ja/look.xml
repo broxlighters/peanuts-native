@@ -3,6 +3,8 @@
     <string name="look_settings">設定</string>
     <string name="look_app">アプリ</string>
     <string name="look_group">外観</string>
+    <string name="label_for_your_games">ゲーム関連</string>
+    <string name="label_companions">コンパニオン</string>
     <string name="look_home">ホームの表示</string>
     <string name="look_theme">テーマ</string>
     <string name="look_cancel">キャンセル</string>

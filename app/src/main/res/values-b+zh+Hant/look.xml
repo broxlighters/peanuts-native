@@ -3,6 +3,8 @@
     <string name="look_settings">設定</string>
     <string name="look_app">應用程式</string>
     <string name="look_group">外觀</string>
+    <string name="label_for_your_games">遊戲相關</string>
+    <string name="label_companions">遊戲伴侶</string>
     <string name="look_home">首頁檢視</string>
     <string name="look_theme">主題</string>
     <string name="look_cancel">取消</string>

@@ -14,6 +14,8 @@
     <label key="About" text="@string/label_about" />
     <label key="Developer" text="@string/label_developer" />
     <label key="Look" text="@string/look_group" />
+    <label key="For your games" text="@string/label_for_your_games" />
+    <label key="Companions" text="@string/label_companions" help="@string/setting_screens_dual_screen_companions_help" />
     <label key="Feel" text="@string/label_feel" />
     <label key="Folders" text="@string/setting_library_folders_title" help="@string/setting_library_folders_help" />
     <label key="Builds" text="@string/label_builds" />

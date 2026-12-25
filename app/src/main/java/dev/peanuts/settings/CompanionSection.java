@@ -1,27 +1,18 @@
 package dev.peanuts.settings;
 
-import dev.peanuts.app.R;
-import static dev.peanuts.ui.AppText.ui;
-
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
-
-import dev.peanuts.build.Companions;
 
 /**
- * The Companion section of a game's page (its Game tab, GameSettings.build; a hook, HOOKS.md): the installed companion and the catalog's version, Install /
- * Update / Remove, and whether the companion loads ("Second screen": Physical / Off, On by default on every device, kept in the "peanuts" prefs as second_screen_&lt;title ID&gt; for
+ * The Companion section of a game's page (its Game tab, GameSettings.build; a hook, HOOKS.md): the companion's row, and whether the companion loads ("Second screen": Physical / Off, On by default on every device, kept in the "peanuts" prefs as second_screen_&lt;title ID&gt; for
  * dev.peanuts.companion.Companion to read: a second screen shows it, else a TV or the in-game menu's Companion row). Rows are upstream's Ui.Setting and Ui.button, reached through SectionUi.
  */
 public final class CompanionSection {
@@ -85,167 +76,20 @@ public final class CompanionSection {
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS); }
 
-    /** The section: a label, the companion row with its buttons, the second-screen row. companionRoot null (no pack yet): Install is off and the row says so */
-    public static View view(Context ctx, String titleId, File companionRoot) {
-        LinearLayout box = new LinearLayout(ctx);
+    /** The section: a label, the companion's row and the switch that shows it (dev.peanuts.ui.KitRows), and what the game's pack lacks for it */
+    public static View view(Activity a, String titleId, String name, File companionRoot) {
+        LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        SectionUi ui = new SectionUi(ctx);
+        SectionUi ui = new SectionUi(a);
         box.addView(ui.section("Companion"), SectionUi.lp(0, 12));
-        new Rows(ctx, ui, titleId, companionRoot, box).render();
+        dev.peanuts.ui.KitRows.companion(a, box, titleId, name);
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            String pkg = packageFor(companionRoot, titleId);
+            // a pack built before the app kept the game's original code, which the last start could not add: the companion works with less, and only this row says so
+            String[] notice = pkg == null ? null : dev.peanuts.pack.PackUpgrade.notice(a, titleId, new File(companionRoot, pkg));
+            if (notice != null) main.post(() -> box.addView(ui.setting("⚠️", notice[0], notice[1], null), SectionUi.lp(0, 0)));
+        }, "companion-pack").start();
         return box;
-    }
-
-    /** The rows' state and async work; render() rebuilds them in place. Found in review: installedPkg/installedVersion/installedVerified are a cache, filled by
-     * refreshInstalled() - a directory scan plus a reflective file read - and only ever refreshed there, never from render() itself. Without this, every single
-     * progress tick of an install (several a second on a slow download) re-scanned the companion folder and re-read installed.json on the UI thread for no reason,
-     * since render() during a busy install only ever shows busyText anyway. */
-    private static final class Rows {
-        final Context c;
-        final SectionUi ui;
-        final String titleId;
-        final File root;
-        final LinearLayout box;
-        final Handler main = new Handler(Looper.getMainLooper());
-        List<Companions.Item> catalog;
-        String catalogError;
-        boolean busy;
-        String busyText = "";
-        final LinearLayout body;
-        View buttonsRow;   // the row of Install / Update / Remove / Versions of the last render (null: none)
-        // The installed-state cache (found in review): stale until refreshInstalled() runs, which render() asks for only on its first call and after fetch/install/remove finish
-        boolean installedKnown;
-        String installedPkg, installedVersion;
-        boolean installedVerified;
-        String[] packNotice;   // {title, sentence} when the pack lacks what the installed companion needs of it (dev.peanuts.pack.PackUpgrade.notice), else null
-
-        Rows(Context c, SectionUi ui, String titleId, File root, LinearLayout box) {
-            this.c = c; this.ui = ui; this.titleId = titleId; this.root = root; this.box = box;
-            body = new LinearLayout(c);
-            body.setOrientation(LinearLayout.VERTICAL);
-            box.addView(body, SectionUi.lp(0, 0));
-            fetch();
-        }
-
-        void fetch() {
-            new Thread(() -> {
-                List<Companions.Item> it = null; String err = null;
-                try { it = Companions.fetch(); } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-                final List<Companions.Item> fit = it; final String ferr = err;
-                main.post(() -> {
-                    catalog = fit; catalogError = ferr; installedKnown = false;
-                    View had = buttonsRow;
-                    render();
-                    if (had == null && buttonsRow != null) dev.peanuts.ui.Feel.appeared(buttonsRow);   // Install / Versions came with the catalog: they fade in, once (a progress tick's render never does)
-                });
-            }, "peanuts-catalog").start();
-        }
-
-        /** The one place that touches disk for the installed package's state (found in review): a directory scan (packageFor) plus installed.json's version
-         * and verified flag. Called from render() only when installedKnown is false - set true right after, so a busy install's progress ticks (which call render()
-         * every update) reuse the cached values instead of re-scanning. */
-        void refreshInstalled(Companions.Item item) {
-            // Self-heal before reading anything: a killed install/switch is completed or rolled back here, never left with no active companion. The package
-            // name to repair can only come from the catalog item at this point (a fully-vanished active folder has no manifest for packageFor to find).
-            if (item != null) Companions.repair(root, item.packageName, c);   // ctx = c: skips while the game is running (the lock alone does not cover that; found in review)
-            installedPkg = item != null ? item.packageName : packageFor(root, titleId);   // without the catalog: the package of this title, not the first of the shared folder (another game's, with its Remove)
-            installedVersion = installedPkg == null ? null : Companions.installedVersion(root, installedPkg);
-            installedVerified = installedPkg != null && installedVersion != null && Companions.installedVerified(root, installedPkg);
-            packNotice = installedPkg == null || installedVersion == null || root == null ? null : dev.peanuts.pack.PackUpgrade.notice(c, titleId, new File(root, installedPkg));
-            installedKnown = true;
-        }
-
-        void render() {
-            body.removeAllViews();
-            Companions.Item item = catalog == null ? null : Companions.find(catalog, titleId);
-            if (!installedKnown) refreshInstalled(item);
-            String pkg = installedPkg, have = installedVersion;
-            boolean update = item != null && have != null && Companions.compareVersions(item.version, have) > 0;
-            CharSequence value;
-            if (busy) value = busyText;
-            else if (have != null) value = dev.peanuts.ui.PUi.joined(ui(c, R.string.screens_installed_version, have), !installedVerified ? "unverified" : null,
-                    item == null ? (catalog == null && catalogError == null ? ui(c, R.string.screens_checking_the_catalog) : null) : update ? ui(c, R.string.screens_update_available, item.version) : ui(c, R.string.screens_up_to_date));
-            else if (item != null) value = dev.peanuts.ui.PUi.joined(ui(c, R.string.screens_available_version, item.version), root == null ? ui(c, R.string.screens_build_the_game_first) : null);
-            else if (catalog == null && catalogError == null) value = ui(c, R.string.screens_checking_the_catalog_2);
-            else if (catalogError != null) value = ui(c, R.string.screens_catalog_not_loaded_check_the_connection);
-            else value = ui(c, R.string.screens_no_dual_screen_companion_for_this_2);
-            boolean hasVersions = root != null && (item != null || have != null) && c instanceof Activity;
-            View.OnClickListener openVersions = !hasVersions ? null : v -> dev.peanuts.ui.CompanionVersions.open((Activity) c, titleId, () -> { installedKnown = false; render(); });
-            body.addView(ui.setting("🖥️", ui(c, R.string.home_dual_screen_companion), value, openVersions), SectionUi.lp(0, 0));
-            LinearLayout buttons = SectionUi.buttons(c);
-            if (have == null && item != null) SectionUi.add(buttons, ui.button(ui(c, R.string.build_install), SectionUi.PRIMARY, v -> install(item)), !busy && root != null);
-            if (update) SectionUi.add(buttons, ui.button(ui(c, R.string.label_update_2), SectionUi.PRIMARY, v -> install(item)), !busy);
-            if (have != null) SectionUi.add(buttons, ui.button(ui(c, R.string.cheats_remove), SectionUi.DANGER, v -> remove(pkg)), !busy);
-            if (hasVersions) SectionUi.add(buttons, ui.button(ui(c, R.string.screens_versions), SectionUi.QUIET, v -> dev.peanuts.ui.CompanionVersions.open((Activity) c, titleId, () -> { installedKnown = false; render(); })), !busy);
-            buttonsRow = buttons.getChildCount() > 0 ? buttons : null;
-            if (buttonsRow != null) body.addView(buttons, SectionUi.lp(0, 0));
-            if (root != null && c instanceof Activity) body.addView(ui.setting("📦", ui(c, R.string.screens_install_from_file), ui(c, R.string.screens_a_dsmod_zip_on_this_device), busy ? null : v -> installFromFile()), SectionUi.lp(0, 0));
-            // A pack built before the app kept the game's original code, which the last start could not add: the companion works with less, and only this row says so
-            if (have != null && packNotice != null) body.addView(ui.setting("⚠️", packNotice[0], packNotice[1], null), SectionUi.lp(0, 0));
-            String ss = secondScreen(c, titleId);
-            body.addView(ui.setting("📱", "Second screen", ss.equals(OFF) ? ui(c, R.string.screens_off_the_companion_does_not_load) : dev.peanuts.companion.Companion.hasSecondDisplay(c) ? ui(c, R.string.screens_on_the_companion_shows_on_the) : ui(c, R.string.screens_on_companion_in_the_in_game),
-                    v -> new dev.peanuts.ui.Sheet(c).setTitle(ui(c, R.string.label_second_screen)).setSingleChoiceItems(new String[] {ui(c, R.string.label_on), ui(c, R.string.setting_off)}, ss.equals(OFF) ? 1 : 0, (d, w) -> {
-                        dev.peanuts.ui.Feel.picked(d);
-                        secondScreen(c, titleId, w == 1 ? OFF : PHYSICAL);
-                        d.dismiss();
-                        render();
-                    }).setNegativeButton(ui(c, R.string.look_cancel), null).show()), SectionUi.lp(0, 0));
-        }
-
-        void install(Companions.Item item) {
-            if (root == null) { dev.peanuts.ui.Feel.refused(c); dev.peanuts.ui.Toasts.makeText(c, ui(c, R.string.screens_build_the_game_first_its_companion), Toast.LENGTH_LONG).show(); return; }
-            busy = true; busyText = ui(c, R.string.screens_downloading_version, item.version);
-            render();
-            new Thread(() -> {
-                String err = null;
-                try {
-                    Companions.install(item, root, c.getCacheDir(), (what, done, total) -> main.post(() -> { busyText = what + (total > 0 ? " " + (done * 100 / total) + " %" : ""); render(); }), c);   // ctx = c: refuses with "close the game first" while the game is running (found in review)
-                } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-                final String ferr = err;
-                main.post(() -> {
-                    busy = false;
-                    installedKnown = false;   // Found in review: the one point this cache is invalidated - an install actually finished, not merely ticked
-                    if (ferr == null) dev.peanuts.ui.Feel.accepted(c); else dev.peanuts.ui.Feel.refused(c);   // the install ended: done, or refused
-                    dev.peanuts.ui.Toasts.makeText(c, ferr == null ? ui(c, R.string.screens_installed_version_it_shows_on_the, item.version) : ui(c, R.string.build_not_installed, ferr), Toast.LENGTH_LONG).show();
-                    render();
-                });
-            }, "peanuts-install").start();
-        }
-
-        /** Install from file: the companions page picks the file and installs it with the catalog's installer (dev.peanuts.companion.CompanionImport), for this game
-         *  only; the rows read the installed version again when this page has the focus back */
-        void installFromFile() {
-            c.startActivity(new android.content.Intent().setClassName(c.getPackageName(), "dev.peanuts.companion.CatalogActivity").putExtra(dev.peanuts.companion.CatalogActivity.EXTRA_TITLE, titleId));
-            android.view.ViewTreeObserver.OnWindowFocusChangeListener[] back = new android.view.ViewTreeObserver.OnWindowFocusChangeListener[1];
-            back[0] = has -> {
-                if (!has) return;
-                box.getViewTreeObserver().removeOnWindowFocusChangeListener(back[0]);
-                installedKnown = false;
-                render();
-            };
-            box.getViewTreeObserver().addOnWindowFocusChangeListener(back[0]);
-        }
-
-        void remove(String pkg) {
-            new dev.peanuts.ui.Sheet(c).setTitle(ui(c, R.string.screens_remove_the_companion)).setMessage(ui(c, R.string.screens_the_dual_screen_companion_is_deleted))
-                    .setPositiveButton(ui(c, R.string.cheats_remove), dev.peanuts.ui.Feel.confirm((d, w) -> {
-                        // off the UI thread: the delete walks shared storage and waits for the package's lock (an install of it may be downloading).
-                        // Meanwhile the row says so and its buttons rest, as for an install (it showed nothing, and Remove could be tapped again)
-                        busy = true; busyText = ui(c, R.string.screens_removing_the_companion);
-                        render();
-                        Handler mainUi = new Handler(Looper.getMainLooper());
-                        new Thread(() -> {
-                            String err = null;
-                            try { Companions.remove(root, pkg, c); } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
-                            final String ferr = err;
-                            mainUi.post(() -> {
-                                busy = false;
-                                if (ferr != null) dev.peanuts.ui.Feel.refused(c);
-                                dev.peanuts.ui.Toasts.makeText(c, ferr == null ? ui(c, R.string.screens_removed) : ui(c, R.string.screens_remove_failed, ferr), ferr == null ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
-                                installedKnown = false;
-                                render();
-                            });
-                        }, "peanuts-companion-remove").start();
-                    })).setNegativeButton(ui(c, R.string.look_cancel), null).show();
-        }
     }
 }

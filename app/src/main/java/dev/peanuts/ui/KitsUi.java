@@ -2,8 +2,6 @@ package dev.peanuts.ui;
 
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import dev.peanuts.app.R;
-import static dev.peanuts.ui.AppText.ui;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -17,13 +15,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
-import java.io.IOException;
 import java.lang.ref.WeakReference;
-import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -52,16 +47,12 @@ import dev.peanuts.build.PnkTrust;
 final class KitsUi {
     private KitsUi() {}
 
-    private static final String[] MODES = {"mine", "all", "build"};
-    private static final String[] LABELS = {"For my games", "For all games", "Only when I build"};
     private static final Object CACHE_LOCK = new Object();
     private static volatile Map<String, PnkFeedClient.FeedEntry> cachedEntries = Collections.emptyMap();
     private static volatile Map<String, Long> cachedAt = Collections.emptyMap();
     private static final Map<String, List<Consumer<PnkFeedClient.FeedEntry>>> inFlightEntries = new HashMap<>();
-    private static volatile PnkFeedClient.FeedSnapshot cachedSnapshot;
-    private static volatile int cachedInstalledCount = -1;
-    private static volatile boolean cachedPendingMigration;
-    private static volatile PnkTrust.TrustStatus cachedTrustStatus;
+    private static volatile PnkFeedClient.FeedSnapshot cachedSnapshot, lastFetched;   // lastFetched stays when a kit changes: only its time is read
+    private static volatile java.util.Set<String> cachedMine = java.util.Collections.emptySet();   // the library's title IDs, also of games the scan did not see
     private static final long ENTRY_CACHE_TTL_MS = 15_000L;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final List<WeakReference<HomeBar.Item>> syncButtons = new ArrayList<>();
@@ -73,7 +64,7 @@ final class KitsUi {
     /** Whether the first-start kit feed prompt is currently on screen. */
     static boolean asking() { return promptActive; }
 
-    /** First-start kit feed prompt (shown at most once per process, never stacked over LayoutChoice or SmallerApp). */
+    /** The setup's last question, for an app that was set up before the setup asked it (shown at most once per process, never stacked over LayoutChoice or SmallerApp). */
     static void offerFeedOnFirstStart(Activity a) {
         if (a == null || a.isFinishing() || a.isDestroyed()) return;
         if (!PeanutsPrefs.setupDone(a)) return;
@@ -82,11 +73,10 @@ final class KitsUi {
         promptShownThisProcess = true;
         promptActive = true;
         new Sheet(a)
-                .setTitle("Game support and build kits")
-                .setMessage("Peanuts Native can check peanuts-kits over HTTPS for newly supported games and signed build kit updates without an app update. Kits are checked against the app's bundled root keys. If you leave this off, you can sync anytime with the sync button at the top right or turn it on later in Settings.")
-                .setPositiveButton("Allow kit feed", (d, w) -> {
-                    PnkFeedClient.allowFeed(a, true);
-                    KitsAhead.schedule(a);
+                .setTitle("Keep your games up to date?")
+                .setMessage("New games and fixes come as small build kits, without an app update: once a day on Wi-Fi, from peanuts-kits on GitHub. Every kit is signed, and the app asks before it changes a game.")
+                .setPositiveButton("Look for new kits", (d, w) -> {
+                    KitsAhead.allow(a, true);
                     updateSyncButtons();
                     syncPnkFeed(a, null);
                 })
@@ -233,8 +223,7 @@ final class KitsUi {
                                 .setMessage(msg.toString())
                                 .setPositiveButton("OK", null)
                                 .setNegativeButton("Enable auto sync", (d, w) -> {
-                                    PnkFeedClient.allowFeed(act, true);
-                                    KitsAhead.schedule(act);
+                                    KitsAhead.allow(act, true);
                                     updateSyncButtons();
                                     Library.kitsChanged();
                                 })
@@ -256,36 +245,23 @@ final class KitsUi {
         PUi.Setting r = new PUi.Setting(a, "", "Build kits", null).chevron(a);
         r.value(cachedRowLine(a));
         r.view.setMinimumHeight(PUi.dp(a, 48));
-        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> sheet(a, () -> r.value(cachedRowLine(a)))));
-        if (!Kits.remote()) {
-            refreshSummaryAsync(a, () -> {
-                if (r.view.isAttachedToWindow()) r.value(cachedRowLine(a));
-            });
-        }
+        r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> KitsPage.open(a, false)));
+        refreshSummaryAsync(a, () -> {
+            if (r.view.isAttachedToWindow()) r.value(cachedRowLine(a));
+        });
         return r.view;
     }
 
     /** In-memory row text (zero disk I/O or JSON parsing on the UI thread). */
     private static String cachedRowLine(Activity a) {
-        if (!Kits.remote()) {
-            if (!PnkFeedClient.feedAllowed(a)) return "Off, nothing is downloaded";
-            PnkFeedClient.FeedSnapshot snap = cachedSnapshot;
-            int installed = cachedInstalledCount;
-            if (snap == null && installed < 0) return "Checking feed status.";
-            int updates = 0;
-            if (snap != null) {
-                for (PnkFeedClient.FeedEntry e : snap.entries) {
-                    if (e.hasUpdate || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP) updates++;
-                }
-            }
-            if (updates > 0) return updates == 1 ? "1 kit update available" : updates + " kit updates available";
-            if (installed > 0) return installed == 1 ? "1 .pnk kit installed" : installed + " .pnk kits installed";
-            return snap != null && snap.feedSerial > 0 ? "Feed serial " + snap.feedSerial : "Feed on, not checked yet";
-        }
-        if (!Kits.allowed(a)) return "Off, nothing is downloaded";
-        String m = PeanutsPrefs.kitsAhead(a);
-        if (m.equals("build")) return ui(a, R.string.build_each_games_kit_when_you_build);
-        return LABELS[m.equals("all") ? 1 : 0] + (PeanutsPrefs.kitsMobile(a) ? ui(a, R.string.build_on_wi_fi_or_mobile_data) : ui(a, R.string.build_on_wi_fi));
+        PnkFeedClient.FeedSnapshot snap = cachedSnapshot;
+        int updates = 0, signed = 0;
+        if (snap != null) for (PnkFeedClient.FeedEntry e : snap.entries)
+            if (e.hasUpdate && (GameSheet.titleOf(e.titleId) != null || cachedMine.contains(e.titleId))) { if (e.fromFile) signed++; else updates++; }
+        String s = updates == 0 ? "" : updates == 1 ? "1 update" : updates + " updates";
+        if (signed > 0) s += (s.isEmpty() ? "" : ", and ") + (signed == 1 ? "a signed kit for a file of yours" : signed + " signed kits for files of yours");
+        if (!s.isEmpty()) return s;
+        return PnkFeedClient.feedAllowed(a) ? "What builds your games, up to date" : "What builds your games. New ones are not looked for";
     }
 
     // ---- In-memory .pnk feed cache (zero UI-thread disk/JSON I/O) ----
@@ -325,6 +301,7 @@ final class KitsUi {
         }
         synchronized (CACHE_LOCK) {
             cachedSnapshot = snap;
+            lastFetched = snap;
             cachedEntries = Collections.unmodifiableMap(nextEntries);
             cachedAt = Collections.unmodifiableMap(nextAt);
         }
@@ -335,22 +312,18 @@ final class KitsUi {
             cachedEntries = Collections.emptyMap();
             cachedAt = Collections.emptyMap();
             cachedSnapshot = null;
-            cachedInstalledCount = -1;
-            cachedTrustStatus = null;
         }
     }
 
-    private static void refreshSummaryAsync(Activity a, Runnable onDone) {
+    /** Reads the feed as it was fetched last, off the main thread; onDone on it */
+    static void refreshSummaryAsync(Activity a, Runnable onDone) {
         Context app = a.getApplicationContext();
         new Thread(() -> {
             PnkFeedClient.FeedSnapshot snap = PnkFeedClient.readCachedSnapshot(app);
-            int installed = PnkStore.listInstalled(app).size();
-            PnkTrust.TrustStatus trust = PnkTrust.trustStatus(app);
-            boolean pendingMig = PnkMigration.hasPendingLegacyMigration(app);
             cacheSnapshot(snap);
-            cachedInstalledCount = installed;
-            cachedTrustStatus = trust;
-            cachedPendingMigration = pendingMig;
+            java.util.Set<String> mine = new java.util.HashSet<>();
+            for (LibraryScanner.Title t : KitShelf.library(app)) mine.add(t.titleId.toUpperCase(Locale.ROOT));
+            cachedMine = mine;
             if (onDone != null) {
                 a.runOnUiThread(() -> {
                     if (a.isFinishing() || a.isDestroyed()) return;
@@ -436,14 +409,16 @@ final class KitsUi {
     static String pnkImpactBadge(PnkFeedClient.FeedEntry e) {
         if (e == null) return null;
         if (!e.compatible || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP) {
-            return (e.minAppVersion != null && !e.minAppVersion.isEmpty())
-                    ? "Needs app " + e.minAppVersion
-                    : "Needs newer app";
+            String app = appFor(e);
+            return app == null ? "Needs newer app" : "Needs app " + app;
         }
+        if (e.fromFile && e.hasUpdate) return "The signed kit is here";
         switch (e.impact) {
             case PLAY_ONLY:
             case META_ONLY:
                 return "Update ready, no rebuild";
+            case UPDATE:
+                return "Update available";
             case REBUILD_CONTENT:
             case REBUILD_SHADERS:
             case REBUILD_CODE:
@@ -455,35 +430,21 @@ final class KitsUi {
         }
     }
 
-    static String pnkImpactBadge(Context c, PnkFeedClient.FeedEntry e) {
-        if (e == null) return null;
-        if (!e.compatible || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP)
-            return e.minAppVersion != null && !e.minAppVersion.isEmpty()
-                    ? ui(c, R.string.pnk_needs_app, e.minAppVersion) : ui(c, R.string.pnk_needs_newer_app);
-        switch (e.impact) {
-            case PLAY_ONLY:
-            case META_ONLY: return ui(c, R.string.pnk_update_ready_badge);
-            case REBUILD_CONTENT:
-            case REBUILD_SHADERS:
-            case REBUILD_CODE: return ui(c, R.string.pnk_update_rebuild_badge);
-            case FRESH_INSTALL: return ui(c, R.string.pnk_kit_available);
-            default: return null;
-        }
-    }
-
     static String pnkImpactDetail(PnkFeedClient.FeedEntry e) {
         if (e == null) return "No kit update found.";
         String ver = (e.version == null || e.version.isEmpty()) ? "New version" : "Version " + e.version;
         if (!e.compatible || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP) {
-            return (e.minAppVersion != null && !e.minAppVersion.isEmpty())
-                    ? "Requires app version " + e.minAppVersion + " or newer."
-                    : "Requires a newer app version.";
+            String app = appFor(e);
+            return app == null ? "Requires a newer app version." : "Requires app version " + app + " or newer.";
         }
+        if (e.fromFile && e.hasUpdate) return "You use a kit from a file. The signed one is here now.";
         switch (e.impact) {
             case PLAY_ONLY:
                 return ver + " is ready. No rebuild required.";
             case META_ONLY:
                 return ver + " updates metadata only. No rebuild required.";
+            case UPDATE:
+                return ver + " is available. The app says after the download if the game has to be built again.";
             case REBUILD_SHADERS:
                 return ver + " is available. Rebuilding shaders is required.";
             case REBUILD_CODE:
@@ -497,96 +458,83 @@ final class KitsUi {
         }
     }
 
-    static String pnkImpactDetail(Context c, PnkFeedClient.FeedEntry e) {
-        if (e == null) return ui(c, R.string.pnk_no_update);
-        String version = e.version == null || e.version.isEmpty() ? ui(c, R.string.pnk_new_version) : e.version;
-        if (!e.compatible || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP)
-            return e.minAppVersion != null && !e.minAppVersion.isEmpty()
-                    ? ui(c, R.string.pnk_requires_app_version, e.minAppVersion) : ui(c, R.string.pnk_requires_newer_app);
-        switch (e.impact) {
-            case PLAY_ONLY: return ui(c, R.string.pnk_version_ready, version);
-            case META_ONLY: return ui(c, R.string.pnk_version_metadata, version);
-            case REBUILD_SHADERS: return ui(c, R.string.pnk_version_shaders, version);
-            case REBUILD_CODE: return ui(c, R.string.pnk_version_code, version);
-            case REBUILD_CONTENT: return ui(c, R.string.pnk_version_rebuild, version);
-            case FRESH_INSTALL: return ui(c, R.string.pnk_version_install, version);
-            default: return ui(c, R.string.pnk_up_to_date);
-        }
+    /** The release the waiting version needs, or null when the feed does not say */
+    private static String appFor(PnkFeedClient.FeedEntry e) {
+        PnkFeedClient.KitVersion w = e.waiting();
+        return w == null || w.minAppVersion == null || w.minAppVersion.isEmpty() ? null : w.minAppVersion;
     }
 
-    /** Downloads a compatible .pnk feed entry to staging off the UI thread, then hands it to KitImportUi / PnkCapabilitySheet. */
+    /** Takes the newest signed kit this app can use, with its progress in a dialog; afterInstalled runs once it is in place */
     static void downloadPnkUpdate(Activity a, PnkFeedClient.FeedEntry entry, Runnable afterInstalled) {
         if (a == null || entry == null) return;
-        if (!entry.compatible || entry.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP) {
-            new Sheet(a).setTitle(ui(a, R.string.pnk_newer_app_required))
-                    .setMessage(pnkImpactDetail(a, entry))
-                    .setPositiveButton(ui(a, R.string.label_ok), null)
+        PnkFeedClient.KitVersion v = entry.newest();
+        if (!entry.compatible || v == null) {
+            new Sheet(a).setTitle("Newer app required")
+                    .setMessage(pnkImpactDetail(entry))
+                    .setPositiveButton("OK", null)
                     .show();
             return;
         }
         if (!pnkCanDownload(entry)) return;
-        AtomicBoolean cancelled = new AtomicBoolean(false);
-        android.app.AlertDialog d = new Sheet(a)
-                .setTitle(ui(a, R.string.pnk_downloading_kit))
-                .setMessage(ui(a, R.string.pnk_preparing_download, entry.name, entry.version))
-                .setNegativeButton(ui(a, R.string.look_cancel), (x, w) -> cancelled.set(true))
-                .setOnCancelListener(x -> cancelled.set(true))
-                .show();
-        Context app = a.getApplicationContext();
-        new Thread(() -> {
-            File staged;
-            try {
-                staged = PnkFeedClient.fetchKitToStage(app, entry, new PnkFeedClient.Progress() {
-                    @Override public void at(long done, long total) {
-                        a.runOnUiThread(() -> {
-                            if (a.isFinishing() || a.isDestroyed() || !d.isShowing()) return;
-                            String msg = total > 0
-                                    ? ui(a, R.string.pnk_download_progress, BuildLogBundle.size(done), BuildLogBundle.size(total))
-                                    : ui(a, R.string.pnk_downloaded, BuildLogBundle.size(done));
-                            Sheet.message(d, ui(a, R.string.pnk_download_name_progress, entry.name, entry.version, msg));
-                        });
-                    }
-
-                    @Override public boolean stopped() {
-                        return cancelled.get();
-                    }
-                });
-            } catch (IOException | RuntimeException e) {
-                String reason = e.getMessage() == null ? ui(a, R.string.pnk_download_failed) : AppText.display(a, e.getMessage());
-                a.runOnUiThread(() -> {
-                    if (a.isFinishing() || a.isDestroyed()) return;
-                    safeDismiss(a, d);
-                    if (cancelled.get()) return;
-                    Feel.refused(a);
-                    new Sheet(a).setTitle(ui(a, R.string.pnk_download_failed))
-                            .setMessage(reason)
-                            .setPositiveButton(ui(a, R.string.label_ok), null)
-                            .show();
-                });
-                return;
-            }
-            if (cancelled.get() || a.isFinishing() || a.isDestroyed()) {
-                PnkStore.deleteQuietly(staged);
-                a.runOnUiThread(() -> {
-                    if (a.isFinishing() || a.isDestroyed()) return;
-                    safeDismiss(a, d);
-                });
-                return;
-            }
-            a.runOnUiThread(() -> {
-                if (a.isFinishing() || a.isDestroyed() || cancelled.get()) {
-                    safeDismiss(a, d);
-                    new Thread(() -> PnkStore.deleteQuietly(staged), "pnk-cleanup").start();
-                    return;
-                }
-                safeDismiss(a, d);
-                KitImportUi.presentStagedPnk(a, staged, entry.titleId, () -> {
-                    invalidateFeedCache();
-                    if (afterInstalled != null) afterInstalled.run();
-                }, null);
-            });
-        }, "pnk-dl").start();
+        if (entry.fromFile) {   // the player's own file is in use: it never goes without a question
+            KitShelf.Item i = new KitShelf.Item(false, entry.titleId, entry.name, true);
+            i.entry = entry;
+            i.have = entry.installedVersion;
+            i.next = v.version;
+            i.state = KitShelf.State.SIGNED;
+            KitAsk.signed(a, i, afterInstalled);
+            return;
+        }
+        KitShelf.Item i = new KitShelf.Item(false, entry.titleId, entry.name, true);
+        KitAsk.get(a, i, entry.installed ? null : v.says(null, KitPhone.of(a, entry.titleId)), v.version, () -> fetch(a, entry, v, afterInstalled));
     }
+
+    private static void fetch(Activity a, PnkFeedClient.FeedEntry entry, PnkFeedClient.KitVersion v, Runnable afterInstalled) {
+        String key = "k:" + entry.titleId;
+        Sheet.Body box = new Sheet.Body(a);
+        box.group(PUi.small(a, entry.name + ", build kit " + v.version));
+        TextView line = box.text("");
+        android.widget.ProgressBar bar = Strip.card(a);
+        bar.setMax(1000);
+        box.add(bar, 10);
+        android.app.AlertDialog d = new Sheet(a).icon("kit").setTitle("Getting the kit").setView(box)
+                .setNegativeButton("Cancel", (x, w) -> { KitWork.Step s = KitWork.of(key); if (s != null) s.stop = true; }).show();
+        d.setCanceledOnTouchOutside(false);
+        Runnable tick = () -> {
+            KitWork.Step s = KitWork.of(key);
+            if (s == null) { safeDismiss(a, d); return; }   // another place had asked for the same kit, and it is in place
+            if (!s.runs()) return;
+            line.setText(s.waiting ? "Next in line" : s.checking ? "Checking the signature" : "Downloading, " + BuildLogBundle.size(s.done) + " of " + BuildLogBundle.size(Math.max(s.total, v.sizeBytes)));
+            bar.setProgress(s.permille());
+        };
+        KitWork.listen(tick);
+        d.setOnDismissListener(x -> KitWork.unlisten(tick));
+        KitWork.kit(a, entry.titleId, v, e -> {
+            if (a.isFinishing() || a.isDestroyed()) return;
+            safeDismiss(a, d);
+            if (e instanceof KitWork.Stopped) return;
+            if (e != null) {
+                Feel.refused(a);
+                new Sheet(a).setTitle("Kit download failed").setMessage(KitWork.words(e)).setPositiveButton("OK", null).show();
+                return;
+            }
+            Feel.accepted(a);
+            Library.rescan(a, () -> { if (!a.isFinishing() && !a.isDestroyed() && afterInstalled != null) afterInstalled.run(); });
+        });
+        tick.run();
+    }
+
+    /** A game's kit was installed, removed or changed: what was read of the feed is read again, and Home with it */
+    static void kitChanged() {
+        invalidateFeedCache();
+        Library.kitsChanged();
+    }
+
+    /** The feed as it was read last, null before the first read in this process */
+    static PnkFeedClient.FeedSnapshot feed() { return lastFetched; }
+
+    /** When the feed was fetched last, 0 for never */
+    static long fetchedAt() { PnkFeedClient.FeedSnapshot s = lastFetched; return s == null ? 0 : s.fetchedAtMs; }
 
     /**
      * The game sheet's row (GameSheet): which build kit the game builds with and, when its pack was built with an older one, that a newer one is there;
@@ -598,7 +546,7 @@ final class KitsUi {
         String mark = Kits.mark(a, titleId, pack);
         if (mark != null) {   // an unsigned kit: no release names it, so no version and no What's new
             PUi.Setting r = new PUi.Setting(a, "", "Build kit", null).value(mark.equals(Kits.MARK)
-                    ? ui(a, R.string.build_unsigned_kit_not_checked_by_the) : ui(a, R.string.build_built_with_an_unsigned_kit_allow));
+                    ? "Unsigned kit, not checked by the project" : "Built with an unsigned kit. Rebuild with its signed kit");
             Icons.tile((TextView) r.view.getChildAt(0), "kit");
             return r.view;
         }
@@ -606,8 +554,8 @@ final class KitsUi {
         String built = Kits.keptVersion(pack);
         java.util.List<KitNotes.Version> h = Kits.history(a, titleId);
         String date = h.isEmpty() || !h.get(0).version.equals(now) ? null : day(h.get(0).date);
-        String value = !built.isEmpty() && KitNotes.compare(built, now) < 0 ? ui(a, R.string.build_built_with_version_is_ready_rebuild, built, now)
-                : Kits.isUnchecked(a, titleId) ? ui(a, R.string.build_not_checked_your_own_file) : now + (date == null ? "" : ", " + date) + (h.isEmpty() ? "" : ui(a, R.string.build_whats_new));
+        String value = !built.isEmpty() && KitNotes.compare(built, now) < 0 ? "Built with " + built + ". Version " + now + " is ready, rebuild to use it."
+                : Kits.isUnchecked(a, titleId) ? "Not checked, your own file" : now + (date == null ? "" : ", " + date) + (h.isEmpty() ? "" : ". What's new");
         PUi.Setting r = new PUi.Setting(a, "", "Build kit", null).value(value);
         if (!h.isEmpty()) { r.chevron(a); r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> history(a, titleId, name, built))); }
         Icons.tile((TextView) r.view.getChildAt(0), "kit");
@@ -624,12 +572,12 @@ final class KitsUi {
         int n = 0;
         for (KitNotes.Version v : h) {
             String d = day(v.date);
-            View e = version(a, v.version + (v.version.equals(inUse) ? ui(a, R.string.build_in_use) : v.version.equals(now) && !inUse.isEmpty() && KitNotes.compare(inUse, now) < 0 ? ui(a, R.string.build_ready) : ""),
-                    ui(a, R.string.build_since, (d == null ? "" : d + ", "), v.app), v.notes, false);
+            View e = version(a, v.version + (v.version.equals(inUse) ? ", in use" : v.version.equals(now) && !inUse.isEmpty() && KitNotes.compare(inUse, now) < 0 ? ", ready" : ""),
+                    (d == null ? "" : d + ", ") + "since " + v.app, v.notes, false);
             (n++ < SHOWN ? wrap : older).group(e);
         }
         if (n > SHOWN) {
-            android.widget.Button more = PUi.button(a, n == SHOWN + 1 ? ui(a, R.string.build_show_the_older_version) : ui(a, R.string.build_show_older_versions, (n - SHOWN)), PUi.Kind.QUIET, null);
+            android.widget.Button more = PUi.button(a, n == SHOWN + 1 ? "Show the older version" : "Show " + (n - SHOWN) + " older versions", PUi.Kind.QUIET, null);
             more.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
                 more.setVisibility(View.GONE);
                 older.setVisibility(View.VISIBLE);
@@ -641,8 +589,8 @@ final class KitsUi {
             older.setFocusable(true);
             wrap.group(older);
         }
-        if (h.isEmpty()) wrap.text(ui(a, R.string.build_no_history_for_this_games_build));
-        PUi.sheet(a, ui(a, R.string.build_whats_new_in_the_build_kit), wrap).setPositiveButton(ui(a, R.string.look_close), null).show();
+        if (h.isEmpty()) wrap.text("No history for this game's build kit yet.");
+        PUi.sheet(a, "What's new in the build kit", wrap).setPositiveButton("Close", null).show();
     }
 
     private static final int SHOWN = 3;
@@ -698,7 +646,7 @@ final class KitsUi {
     /** Settings › App › Updates › Mod kits, in an APK that brings its build kits: downloads of newer mod kits, a check now, and Use a kit file… */
     static View modRow(Activity a) {
         PUi.Setting r = new PUi.Setting(a, "", "Mod kits", null).chevron(a);
-        Runnable line = () -> r.value(Kits.allowed(a) ? ui(a, R.string.build_newer_ones_are_downloaded_on_wi) : ui(a, R.string.label_off_nothing_is_downloaded));
+        Runnable line = () -> r.value(Kits.allowed(a) ? "Newer ones are downloaded on Wi-Fi" : "Off, nothing is downloaded");
         line.run();
         r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> modSheet(a, line)));
         return r.view;
@@ -706,9 +654,10 @@ final class KitsUi {
 
     private static void modSheet(Activity a, Runnable changed) {
         Sheet.Body wrap = new Sheet.Body(a);
-        wrap.text(ui(a, R.string.build_a_mod_kit_converts_a_whole));
+        wrap.text("A mod kit converts a whole mod, such as CTGP Deluxe, for your version of the game. The app brings mod kits. Newer versions are downloaded "
+                + "only when you allow it, and an installed mod changes only when you update it in the game's Mods & Cheats.");
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined(ui(a, R.string.build_download_mod_kits), ui(a, R.string.build_from_peanuts_natives_releases_on_github)));
+        allow.setText(PUi.joined("Download mod kits", "From Peanuts Native's releases on GitHub. Off, nothing is downloaded"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         wrap.group(allow);
@@ -718,15 +667,15 @@ final class KitsUi {
         PUi.Setting check = new PUi.Setting(a, "", "Check now", null).chevron(a);
         Runnable show = () -> { boolean on = Kits.allowed(a); check.view.setEnabled(on); check.view.setAlpha(on ? 1f : 0.4f); };
         Runnable look = () -> {
-            state.setText(ui(a, R.string.build_checking));
+            state.setText("Checking.");
             state.setVisibility(View.VISIBLE);
             android.content.Context app = a.getApplicationContext();
             new Thread(() -> {
                 int before = ModKits.count(app);
                 boolean ok = ModKits.refresh(app, s -> android.util.Log.i("peanuts", s));
                 boolean more = ModKits.count(app) > before;
-                a.runOnUiThread(() -> state.setText(!ok ? ui(a, R.string.build_the_list_of_mod_kits_could)
-                        : more ? ui(a, R.string.build_checked_there_is_a_newer_mod) : ui(a, R.string.build_checked_there_is_no_newer_mod)));
+                a.runOnUiThread(() -> state.setText(!ok ? "The list of mod kits could not be downloaded. The mod kits on this device stay as they are."
+                        : more ? "Checked. There is a newer mod kit. The game's Mods & Cheats shows it." : "Checked. There is no newer mod kit."));
             }, "mod-kits").start();
         };
         check.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> look.run()));
@@ -741,172 +690,10 @@ final class KitsUi {
         Icons.tile((TextView) check.view.getChildAt(0), "update");
         wrap.row(check.view);
         PUi.Setting file = new PUi.Setting(a, "", "Use a kit file…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, null)))
-                .value(ui(a, R.string.build_a_mod_kit_downloaded_on_another)).chevron(a);
+                .value("A mod kit downloaded on another device").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "folder");
         wrap.row(file.view);
-        PUi.sheet(a, ui(a, R.string.setting_app_mod_kits_title), wrap).setPositiveButton(ui(a, R.string.label_done), null).show();
-    }
-
-    private static void sheet(Activity a, Runnable changed) {
-        Sheet.Body wrap = new Sheet.Body(a);
-        wrap.text("A game's build kit holds its shader list and fixes. Signed .pnk kits are verified against bundled root keys before installation. "
-                + "Mod kits, which convert a whole mod such as CTGP Deluxe, stay available separately.");
-        android.app.AlertDialog[] dialogRef = new android.app.AlertDialog[1];
-        pnkFeedRows(a, wrap, dialogRef, changed);
-        Runnable[] after = new Runnable[1];
-        if (Kits.remote()) {
-            legacyRemoteRows(a, wrap, changed, after);
-        } else {
-            PUi.Setting file = new PUi.Setting(a, "", "Use a legacy .zip kit", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, null)))
-                    .value("A legacy .zip kit downloaded on another device").chevron(a);
-            file.view.setMinimumHeight(PUi.dp(a, 48));
-            Icons.tile((TextView) file.view.getChildAt(0), "folder");
-            wrap.row(file.view);
-        }
-        dialogRef[0] = PUi.sheet(a, "Build kits", wrap).setPositiveButton("Done", null).show();
-        if (Kits.remote()) {
-            if (KitsAhead.running()) progress(a, after[0]);   // a download goes on: its dialog again, as it is now
-        }
-    }
-
-    private static void pnkFeedRows(Activity a, Sheet.Body wrap, android.app.AlertDialog[] dialogRef, Runnable changed) {
-        android.widget.Switch feedAllow = new android.widget.Switch(a);
-        feedAllow.setText(PUi.joined("Allow .pnk kit feed", "Check peanuts-kits releases over HTTPS for signed .pnk updates. Off, nothing is downloaded automatically."));
-        feedAllow.setChecked(PnkFeedClient.feedAllowed(a));
-        feedAllow.setMinHeight(PUi.dp(a, 48));
-        wrap.group(feedAllow);
-
-        TextView feedSummary = PUi.body(a, "");
-        wrap.add(feedSummary, Sheet.NOTE);
-
-        TextView trustLine = PUi.small(a, "");
-        wrap.add(trustLine, Sheet.NOTE);
-
-        PUi.Setting checkFeed = new PUi.Setting(a, "", "Check now", null).chevron(a);
-        checkFeed.view.setMinimumHeight(PUi.dp(a, 48));
-        Icons.tile((TextView) checkFeed.view.getChildAt(0), "update");
-
-        PUi.Setting migrate = new PUi.Setting(a, "", "Migrate legacy kits", null).chevron(a)
-                .value("Check older kit data. Saves, mods, custom controls, and Mod kits are preserved.");
-        migrate.view.setMinimumHeight(PUi.dp(a, 48));
-        Icons.tile((TextView) migrate.view.getChildAt(0), "update");
-        migrate.view.setVisibility(cachedPendingMigration ? View.VISIBLE : View.GONE);
-
-        Runnable renderCachedPnk = () -> {
-            PnkFeedClient.FeedSnapshot snap = cachedSnapshot;
-            int installed = cachedInstalledCount;
-            feedSummary.setText(snap == null && installed < 0
-                    ? "Checking feed status."
-                    : formatFeedSummary(snap, Math.max(0, installed)));
-            PnkTrust.TrustStatus trust = cachedTrustStatus;
-            trustLine.setText(trust == null
-                    ? "Trust root: bundled."
-                    : formatTrustStatus(trust));
-            boolean on = PnkFeedClient.feedAllowed(a);
-            checkFeed.view.setEnabled(on);
-            checkFeed.view.setAlpha(on ? 1f : 0.4f);
-            migrate.view.setVisibility(cachedPendingMigration ? View.VISIBLE : View.GONE);
-        };
-
-        Runnable refreshPnk = () -> {
-            renderCachedPnk.run();
-            refreshSummaryAsync(a, () -> {
-                if (dialogRef[0] != null && !dialogRef[0].isShowing()) return;
-                renderCachedPnk.run();
-                changed.run();
-            });
-        };
-        refreshPnk.run();
-
-        feedAllow.setOnCheckedChangeListener((x, on) -> {
-            Haptics.play(x, Haptics.Word.CLICK);
-            PnkFeedClient.allowFeed(a, on);
-            KitsAhead.schedule(a);
-            updateSyncButtons();
-            renderCachedPnk.run();
-            changed.run();
-            if (on) {
-                syncPnkFeed(a, () -> {
-                    refreshPnk.run();
-                    changed.run();
-                });
-            }
-        });
-
-        checkFeed.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> syncPnkFeed(a, () -> {
-            refreshPnk.run();
-            changed.run();
-        })));
-        wrap.row(checkFeed.view);
-
-        PUi.Setting importPnk = new PUi.Setting(a, "", "Import .pnk file",
-                Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pickPnk(a, null, () -> {
-                    invalidateFeedCache();
-                    refreshPnk.run();
-                    changed.run();
-                })))
-                .value("Install a signed or local .pnk kit file from storage").chevron(a);
-        importPnk.view.setMinimumHeight(PUi.dp(a, 48));
-        Icons.tile((TextView) importPnk.view.getChildAt(0), "folder");
-        wrap.row(importPnk.view);
-
-        migrate.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> runMigration(a, () -> {
-            invalidateFeedCache();
-            refreshPnk.run();
-            changed.run();
-        })));
-        wrap.row(migrate.view);
-    }
-
-    private static String formatFeedSummary(PnkFeedClient.FeedSnapshot snap, int installedCount) {
-        int playOnly = 0;
-        int rebuild = 0;
-        int newerApp = 0;
-        if (snap != null) {
-            for (PnkFeedClient.FeedEntry e : snap.entries) {
-                if (!e.compatible || e.impact == PnkFeedClient.UpdateImpact.NEEDS_NEWER_APP) {
-                    newerApp++;
-                } else if (e.hasUpdate) {
-                    if (pnkIsPlayOnly(e)) playOnly++;
-                    else rebuild++;
-                }
-            }
-        }
-        StringBuilder sb = new StringBuilder();
-        if (snap != null && snap.feedSerial > 0) sb.append("Feed serial ").append(snap.feedSerial);
-        else sb.append("No feed cached yet");
-        if (snap != null && snap.fetchedAtMs > 0) sb.append(", checked ").append(formatTimestamp(snap.fetchedAtMs));
-        sb.append(". ").append(installedCount).append(installedCount == 1 ? " kit installed." : " kits installed.");
-        int totalUpdates = playOnly + rebuild;
-        if (totalUpdates > 0) {
-            sb.append(" ").append(totalUpdates).append(totalUpdates == 1 ? " update available" : " updates available");
-            sb.append(" (").append(playOnly).append(" play only, ").append(rebuild).append(" rebuild).");
-        }
-        if (newerApp > 0) {
-            sb.append(" ").append(newerApp).append(newerApp == 1 ? " requires newer app." : " require newer app.");
-        }
-        if (snap != null && snap.error != null && !snap.error.isEmpty()) {
-            sb.append(" Last check note: ").append(snap.error);
-        }
-        return sb.toString();
-    }
-
-    private static String formatTrustStatus(PnkTrust.TrustStatus st) {
-        String key = (st.rootKeyId == null || st.rootKeyId.isEmpty()) ? "bundled" : st.rootKeyId;
-        if (key.length() > 16) key = key.substring(0, 16);
-        String line = "Trust root: " + key + ", delegations serial " + st.delegationsSerial + ", revocations serial " + st.revocationsSerial + ".";
-        if (st.lastError != null && !st.lastError.isEmpty()) {
-            line = line + " Note: " + st.lastError;
-        }
-        return line;
-    }
-
-    private static String formatTimestamp(long ms) {
-        try {
-            return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault()).format(new Date(ms));
-        } catch (RuntimeException e) {
-            return String.valueOf(ms);
-        }
+        PUi.sheet(a, "Mod kits", wrap).setPositiveButton("Done", null).show();
     }
 
     private static void syncPnkFeed(Activity a, Runnable onDone) {
@@ -957,130 +744,7 @@ final class KitsUi {
         }, "pnk-feed-sync").start();
     }
 
-    private static void runMigration(Activity a, Runnable onDone) {
-        AtomicBoolean cancelled = new AtomicBoolean(false);
-        android.app.AlertDialog d = new Sheet(a)
-                .setTitle("Migrating legacy kits")
-                .setMessage("Checking legacy kit entries. Saves, mods, custom controls, and Mod kits stay untouched.")
-                .setNegativeButton("Cancel", (x, w) -> cancelled.set(true))
-                .setOnCancelListener(x -> cancelled.set(true))
-                .show();
-        Context app = a.getApplicationContext();
-        new Thread(() -> {
-            PnkMigration.MigrationSummary sum = PnkMigration.migrateLegacyIfNeeded(app, new PnkFeedClient.Progress() {
-                @Override public void at(long done, long total) {
-                    a.runOnUiThread(() -> {
-                        if (a.isFinishing() || a.isDestroyed() || !d.isShowing()) return;
-                        Sheet.message(d, "Checked " + done + " of " + total + " legacy kit entries.");
-                    });
-                }
-
-                @Override public boolean stopped() {
-                    return cancelled.get();
-                }
-            });
-            a.runOnUiThread(() -> {
-                if (a.isFinishing() || a.isDestroyed()) return;
-                safeDismiss(a, d);
-                Library.kitsChanged();
-                String msg = sum.detail + " Saves, mods, custom controls, and Mod kits were kept untouched.";
-                new Sheet(a).setTitle("Legacy kit migration")
-                        .setMessage(msg)
-                        .setPositiveButton("OK", null)
-                        .show();
-                if (onDone != null) onDone.run();
-            });
-        }, "pnk-migrate").start();
-    }
-
-    private static void legacyRemoteRows(Activity a, Sheet.Body wrap, Runnable changed, Runnable[] after) {
-        android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined(ui(a, R.string.build_download_build_kits), ui(a, R.string.build_from_peanuts_natives_releases_on_github_2)));
-        allow.setChecked(Kits.allowed(a));
-        allow.setMinHeight(PUi.dp(a, 48));
-        wrap.group(allow);
-        long[] every = Kits.status(a, Kits.all(a));
-        String[] hints = {ui(a, R.string.build_the_games_in_your_library_kept), ui(a, R.string.build_all_games_once, every[1], BuildLogBundle.size(every[3])), ui(a, R.string.build_a_games_kit_downloads_when_you)};
-        android.widget.RadioGroup g = new android.widget.RadioGroup(a);
-        String cur = PeanutsPrefs.kitsAhead(a);
-        for (int i = 0; i < MODES.length; i++) {
-            android.widget.RadioButton rb = new android.widget.RadioButton(a);
-            rb.setId(View.generateViewId());
-            rb.setText(PUi.joined(LABELS[i], hints[i]));
-            rb.setMinHeight(PUi.dp(a, 48));
-            rb.setTag(MODES[i]);
-            g.addView(rb);
-            if (MODES[i].equals(cur)) rb.setChecked(true);
-        }
-        wrap.group(g);
-        android.widget.Switch mobile = new android.widget.Switch(a);
-        mobile.setText(ui(a, R.string.build_use_mobile_data));
-        mobile.setChecked(PeanutsPrefs.kitsMobile(a));
-        mobile.setMinHeight(PUi.dp(a, 48));
-        wrap.group(mobile);
-        TextView state = PUi.body(a, "");
-        wrap.add(state, Sheet.NOTE);
-        PUi.Setting check = new PUi.Setting(a, "", "Check legacy kits", Haptics.on(Haptics.Word.TICK, v -> { KitsAhead.now(a); download(a, after[0]); })).chevron(a);
-        check.view.setMinimumHeight(PUi.dp(a, 48));
-        Runnable show = () -> {
-            boolean on = Kits.allowed(a);
-            Collection<String> want = KitsAhead.wanted(a);
-            long[] s = Kits.status(a, want);
-            state.setText(!on ? ui(a, R.string.build_nothing_is_downloaded_until_you_turn) : PeanutsPrefs.kitsAhead(a).equals("build") || s[1] == 0 ? ""
-                    : s[0] == 0 ? ui(a, R.string.build_none_of_these_build_kits_is, s[1]) : s[0] + ui(a, R.string.build_of) + s[1] + ui(a, R.string.build_build_kits_on_this_phone) + BuildLogBundle.size(s[2]) + ".");
-            state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);
-            for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
-            boolean ahead = on && !PeanutsPrefs.kitsAhead(a).equals("build");   // Only when I build: nothing to download now
-            mobile.setEnabled(ahead);
-            check.view.setEnabled(ahead);
-            check.view.setAlpha(ahead ? 1f : 0.4f);
-        };
-        after[0] = () -> { show.run(); changed.run(); };
-        show.run();
-        allow.setOnCheckedChangeListener((x, on) -> {
-            Haptics.play(x, Haptics.Word.CLICK);
-            if (Kits.allow(a, on)) { KitsAhead.schedule(a); KitsAhead.now(a); if (!PeanutsPrefs.kitsAhead(a).equals("build")) download(a, after[0]); }
-            else KitsAhead.schedule(a);   // off: schedule cancels the checks, and a run stops before its next kit (Kits.ahead)
-            show.run(); changed.run();
-        });
-        g.setOnCheckedChangeListener((x, id) -> {
-            View v = g.findViewById(id);
-            if (v == null) return;
-            Haptics.play(v, Haptics.Word.CLICK);
-            PeanutsPrefs.kitsAhead(a, (String) v.getTag());
-            KitsAhead.schedule(a);
-            KitsAhead.now(a);
-            if (v.getTag().equals("build")) KitsAhead.stop(a); else download(a, after[0]);
-            show.run(); changed.run();
-        });
-        mobile.setOnCheckedChangeListener((x, on) -> {
-            Haptics.play(x, Haptics.Word.CLICK);
-            PeanutsPrefs.kitsMobile(a, on);
-            KitsAhead.schedule(a);
-            KitsAhead.now(a);
-            if (on) download(a, after[0]);   // off: a run goes on only on Wi-Fi from its next kit (KitsAhead's network)
-            show.run(); changed.run();
-        });
-        Icons.tile((TextView) check.view.getChildAt(0), "update");
-        wrap.row(check.view);
-        PUi.Setting file = new PUi.Setting(a, "", "Use a kit file…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, show)))
-                .value(ui(a, R.string.build_a_kit_downloaded_on_another_device)).chevron(a);
-        file.view.setMinimumHeight(PUi.dp(a, 48));
-        Icons.tile((TextView) file.view.getChildAt(0), "folder");
-        wrap.row(file.view);
-        if (Kits.uncheckedCount(a) > 0) {
-            PUi.Setting stop = new PUi.Setting(a, "", "Stop using kit files that are not checked", null).chevron(a)
-                    .value(Kits.uncheckedCount(a) == 1 ? ui(a, R.string.build_1_game_builds_with_one) : ui(a, R.string.build_games_build_with_one, Kits.uncheckedCount(a)));
-            Icons.tile((TextView) stop.view.getChildAt(0), "close");
-            stop.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> { Kits.removeUnchecked(a); stop.view.setVisibility(View.GONE); show.run(); }));
-            wrap.row(stop.view);
-        }
-        unsignedRows(a, wrap, changed);
-        PUi.sheet(a, ui(a, R.string.setting_app_build_kits_title), wrap).setPositiveButton(ui(a, R.string.label_done), null).show();
-        if (KitsAhead.running()) progress(a, after[0]);   // a download goes on: its dialog again, as it is now
-    }
-
-    /** Allow unsigned build kits' words: what it means, under the switch and in the question before it turns on */
+    /** What an unsigned build kit means, in the question about one (KitImportUi) */
     static final String UNSIGNED_WARNING = "An unsigned build kit is a kit file no Peanuts Native release names, from someone else or made by you. The project has not checked it. "
             + "It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, "
             + "for that game only. Each kit file asks before it is used, "
@@ -1092,19 +756,19 @@ final class KitsUi {
      */
     private static void unsignedRows(Activity a, Sheet.Body wrap, Runnable changed) {
         android.widget.Switch sw = new android.widget.Switch(a);
-        sw.setText(PUi.joined(ui(a, R.string.build_allow_unsigned_build_kits), ui(a, R.string.build_off_only_kits_a_release_names, UNSIGNED_WARNING)));
+        sw.setText(PUi.joined("Allow unsigned build kits", "Off: only kits a release names. " + UNSIGNED_WARNING));
         sw.setChecked(Kits.unsignedAllowed(a));
         sw.setMinHeight(PUi.dp(a, 48));
         wrap.group(sw);
         java.util.List<String> games = Kits.unsignedGames(a);
         PUi.Setting remove = new PUi.Setting(a, "", "Remove unsigned kits", null).chevron(a)
-                .value(games.size() == 1 ? ui(a, R.string.build_1_game_has_one) : ui(a, R.string.build_games_have_one, games.size()));
+                .value(games.size() == 1 ? "1 game has one" : games.size() + " games have one");
         Icons.tile((TextView) remove.view.getChildAt(0), "close");
         remove.view.setVisibility(games.isEmpty() ? View.GONE : View.VISIBLE);
-        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle(ui(a, R.string.build_remove_unsigned_kits))
-                .setMessage(ui(a, R.string.build_games_that_build_with_one_take))
-                .setPositiveButton(ui(a, R.string.cheats_remove), (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
-                .setNegativeButton(ui(a, R.string.look_cancel), null).show()));
+        remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("Remove unsigned kits?")
+                .setMessage("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.")
+                .setPositiveButton("Remove", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
+                .setNegativeButton("Cancel", null).show()));
         wrap.row(remove.view);
         boolean[] quiet = {false};
         sw.setOnCheckedChangeListener((x, on) -> {
@@ -1113,15 +777,16 @@ final class KitsUi {
             if (!on) {
                 Kits.allowUnsigned(a, false);
                 if (!Kits.unsignedGames(a).isEmpty())
-                    new Sheet(a).setTitle(ui(a, R.string.build_unsigned_build_kits_off))
-                            .setMessage(ui(a, R.string.build_the_unsigned_kits_stay_on_this)).setPositiveButton(ui(a, R.string.label_ok), null).show();
+                    new Sheet(a).setTitle("Unsigned build kits off")
+                            .setMessage("The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
+                                    + "adds is not supported from the next start of the app.").setPositiveButton("OK", null).show();
                 changed.run();
                 Library.kitsChanged();
                 return;
             }
-            new Sheet(a).setTitle(ui(a, R.string.build_allow_unsigned_build_kits_2)).setMessage(UNSIGNED_WARNING)
-                    .setPositiveButton(ui(a, R.string.home_allow), (d, w) -> { Kits.allowUnsigned(a, true); changed.run(); Library.kitsChanged(); })
-                    .setNegativeButton(ui(a, R.string.look_cancel), null)
+            new Sheet(a).setTitle("Allow unsigned build kits?").setMessage(UNSIGNED_WARNING)
+                    .setPositiveButton("Allow", (d, w) -> { Kits.allowUnsigned(a, true); changed.run(); Library.kitsChanged(); })
+                    .setNegativeButton("Cancel", null)
                     .setOnDismissListener(d -> { quiet[0] = true; sw.setChecked(Kits.unsignedAllowed(a)); quiet[0] = false; })
                     .show();
         });
@@ -1130,8 +795,14 @@ final class KitsUi {
     /** The player's download (KitsAhead.start; the run going on when there is one), in its dialog; after (or null): when the dialog closes. Every tap that starts
      * kit downloads comes here (this sheet, SmallerApp's yes); the daily check and a library scan stay in the background */
     static void download(Activity a, Runnable after) {
-        KitsAhead.start(a, false);
+        start(a, false);
         progress(a, after);
+    }
+
+    /** The player's run: what it brings for games without a kit is put in place at its end, also when the page is closed */
+    static void start(Activity a, boolean mobile) {
+        Context app = a.getApplicationContext();
+        KitsAhead.start(app, mobile, () -> KitWork.place(app));
     }
 
     private static android.app.AlertDialog shown;   // the download's dialog while it shows: one at a time
@@ -1140,7 +811,7 @@ final class KitsUi {
      * The download as it is: the kits on the phone of the kits wanted, their megabytes, the game whose kit downloads now. Hide leaves it running (Build kits
      * shows it again while it runs), Cancel stops it. At its end what came, or what stopped it and the way on. after: when it closes
      */
-    private static void progress(Activity a, Runnable after) {
+    static void progress(Activity a, Runnable after) {
         if (shown != null && shown.isShowing() && shown.getWindow().getDecorView().isAttachedToWindow()) return;   // (not one of an activity Android made again)
         Sheet.Body box = new Sheet.Body(a);
         TextView head = box.text("");
@@ -1149,55 +820,63 @@ final class KitsUi {
         bar.setMax(1000);
         box.group(bar);
         TextView amount = box.note(""), game = box.note("");
-        android.app.AlertDialog d = PUi.sheet(a, ui(a, R.string.build_downloading_build_kits), box).setPositiveButton(ui(a, R.string.label_hide), null).setNegativeButton(ui(a, R.string.look_cancel), null).show();
+        android.app.AlertDialog d = PUi.sheet(a, "Downloading build kits", box).setPositiveButton("Hide", null).setNegativeButton("Stop", null).show();
         shown = d;
         android.widget.Button yes = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE), no = d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE);
+        yes.setFocusedByDefault(true);   // Hide, not Stop
         Runnable[] fill = new Runnable[1];
         fill[0] = () -> {
             Kits.Tally t = KitsAhead.run();
             if (a.isDestroyed() || t == null) { KitsAhead.unlisten(fill[0]); return; }
             boolean on = t.end == null;
-            Sheet.title(d, on ? ui(a, R.string.build_downloading_build_kits) : ui(a, R.string.setting_app_build_kits_title));
+            Sheet.title(d, on ? "Downloading build kits" : t.end == Kits.Tally.End.METERED ? "Waiting for Wi-Fi" : t.end == Kits.Tally.End.SPACE ? "Not enough space" : t.end == Kits.Tally.End.OFFLINE ? "No internet"
+                    : t.end == Kits.Tally.End.ALL || t.end == Kits.Tally.End.STOPPED || t.end == Kits.Tally.End.OFF ? "Build kits" : t.failed == 1 ? "1 kit could not be downloaded" : t.failed + " kits could not be downloaded");
             amount.setVisibility(on && t.of > 0 ? View.VISIBLE : View.GONE);
-            game.setVisibility(on && t.now != null ? View.VISIBLE : View.GONE);
+            game.setVisibility(on ? View.VISIBLE : View.GONE);
             bar.setIndeterminate(on && t.of == 0);
             bar.setProgress(t.permille());
             bar.setVisibility(on || t.end != Kits.Tally.End.OFF && t.of > 0 ? View.VISIBLE : View.GONE);
             if (on) {
-                head.setText(t.stop ? ui(a, R.string.build_stopping) : t.of == 0 ? ui(a, R.string.build_checking_which_build_kits_are_missing) : ui(a, R.string.build_of_build_kits_on_this_phone, t.have, t.of));
-                amount.setText(ui(a, R.string.game_of, BuildLogBundle.size(t.bytes()), BuildLogBundle.size(t.ofBytes)));
-                if (t.now != null) game.setText(ui(a, R.string.build_downloading, Upstream.profiles().getOrDefault(t.now, t.now)));
-                button(yes, ui(a, R.string.label_hide), d::dismiss);
-                button(no, ui(a, R.string.look_cancel), t.stop ? null : () -> { KitsAhead.stop(a); fill[0].run(); });
+                head.setText(t.stop ? "Stopping." : t.of == 0 ? "Checking which build kits are missing." : t.have + " of " + t.of + " kits");
+                amount.setText(BuildLogBundle.size(t.bytes()) + " of " + BuildLogBundle.size(t.ofBytes));
+                game.setText("It goes on when you leave this page or close the app. The tile on top shows how far it is.");
+                button(yes, "Hide", d::dismiss);
+                button(no, "Stop", t.stop ? null : () -> { KitsAhead.stop(a); fill[0].run(); });
             } else {
                 long[] s = t.of > 0 ? new long[] {t.have, t.of, t.haveBytes, t.ofBytes} : Kits.status(a, KitsAhead.wanted(a));
-                String here = s[0] + ui(a, R.string.build_of) + s[1] + ui(a, R.string.build_build_kits_are_on_this_phone);
-                Runnable again = () -> { KitsAhead.start(a, false); fill[0].run(); };
+                String here = s[0] + " of " + s[1] + " kits are here already and can be used.";
+                Runnable again = () -> { start(a, false); fill[0].run(); };
                 switch (t.end) {
                     case ALL:
-                        head.setText(s[1] == 0 ? ui(a, R.string.build_none_of_your_games_has_a) : ui(a, R.string.build_all_build_kits_are_on_this, s[1], BuildLogBundle.size(s[2])));
-                        button(yes, ui(a, R.string.label_done), d::dismiss); button(no, null, null);
+                        head.setText(s[1] == 0 ? "None of your games has a build kit to download yet." : "All " + s[1] + " kits are on this device (" + BuildLogBundle.size(s[2]) + ").");
+                        button(yes, "Done", d::dismiss); button(no, null, null);
+                        if (s[1] > 0) bar.postDelayed(() -> { if (!a.isDestroyed() && d.isShowing()) d.dismiss(); }, 1500);   // nothing left to decide: it closes itself
                         break;
                     case METERED:
-                        head.setText(ui(a, R.string.build_there_is_no_wi_fi_and, here));
-                        button(yes, ui(a, R.string.build_use_mobile_data_this_time), () -> { KitsAhead.start(a, true); fill[0].run(); });
-                        button(no, ui(a, R.string.build_wait_for_wi_fi), () -> { KitsAhead.now(a); d.dismiss(); });
+                        head.setText("There is no Wi-Fi, and Use mobile data is off. " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " are missing. " + here);
+                        button(yes, "Use mobile data this time", () -> { start(a, true); fill[0].run(); });
+                        button(no, "Wait for Wi-Fi", () -> { KitsAhead.now(a); d.dismiss(); });
                         break;
                     case OFFLINE:
-                        head.setText(ui(a, R.string.build_github_could_not_be_reached_so, here));
-                        button(yes, ui(a, R.string.home_try_again), again); button(no, ui(a, R.string.look_close), d::dismiss);
+                        head.setText("GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. " + here);
+                        button(yes, "Try again", again); button(no, "Close", d::dismiss);
                         break;
                     case STOPPED:
-                        head.setText(ui(a, R.string.build_stopped_the_one_that_was_downloading, here));
-                        button(yes, ui(a, R.string.build_go_on), again); button(no, ui(a, R.string.look_close), d::dismiss);
+                        head.setText("Stopped. " + here + " The one that was downloading was not kept.");
+                        button(yes, "Go on", again); button(no, "Close", d::dismiss);
+                        break;
+                    case SPACE:
+                        head.setText("The kits need " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " more than this device has free. " + here);
+                        if (PeanutsPrefs.kitsAhead(a).equals("all")) { button(yes, "Only my games", () -> { PeanutsPrefs.kitsAhead(a, "mine"); again.run(); }); button(no, "Close", d::dismiss); }
+                        else { button(yes, "Close", d::dismiss); button(no, null, null); }
                         break;
                     case OFF:
-                        head.setText(ui(a, R.string.build_download_build_kits_is_off_so));
-                        button(yes, ui(a, R.string.look_close), d::dismiss); button(no, null, null);
+                        head.setText("Download is off, so nothing is downloaded.");
+                        button(yes, "Close", d::dismiss); button(no, null, null);
                         break;
                     default:
-                        head.setText(ui(a, R.string.build_could_not_be_downloaded, (t.failed == 1 ? ui(a, R.string.build_1_build_kit) : ui(a, R.string.build_build_kits, t.failed)), here));
-                        button(yes, ui(a, R.string.home_retry), again); button(no, ui(a, R.string.look_close), d::dismiss);
+                        head.setText("The connection to GitHub broke off. Nothing half finished stays on this device. " + here);
+                        button(yes, "Try again", again); button(no, "Close", d::dismiss);
                         break;
                 }
             }

@@ -3,6 +3,8 @@
     <string name="look_settings">설정</string>
     <string name="look_app">앱</string>
     <string name="look_group">모양</string>
+    <string name="label_for_your_games">게임 관련</string>
+    <string name="label_companions">컴패니언</string>
     <string name="look_home">홈 보기</string>
     <string name="look_theme">테마</string>
     <string name="look_cancel">취소</string>

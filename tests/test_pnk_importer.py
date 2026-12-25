@@ -18,7 +18,7 @@ PNK_NATIVE_JAVA = ROOT / "app/src/main/java/dev/peanuts/build/PnkNative.java"
 PNK_IMPORTER_JAVA = ROOT / "app/src/main/java/dev/peanuts/build/PnkImporter.java"
 PNK_STORE_JAVA = ROOT / "app/src/main/java/dev/peanuts/build/PnkStore.java"
 KITS_JAVA = ROOT / "app/src/main/java/dev/peanuts/build/Kits.java"
-PNK_SHEET_JAVA = ROOT / "app/src/main/java/dev/peanuts/ui/PnkCapabilitySheet.java"
+PNK_SHEET_JAVA = ROOT / "app/src/main/java/dev/peanuts/ui/KitAsk.java"
 KIT_IMPORT_UI_JAVA = ROOT / "app/src/main/java/dev/peanuts/ui/KitImportUi.java"
 GAME_SHEET_JAVA = ROOT / "app/src/main/java/dev/peanuts/ui/GameSheet.java"
 
@@ -328,6 +328,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 public final class PnkImporterJvmTest {
+    /** A table of a kit as PnkStore.tables hands it out (games/<title ID>/<name> in a zip), null when it is not there */
+    private static String tableOf(File pnkRoot, File cache, String id, String name) throws IOException {
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(PnkStore.tables(pnkRoot, cache, id))) {
+            for (java.util.zip.ZipEntry e; (e = z.getNextEntry()) != null; ) if (e.getName().equals("games/" + id + "/" + name)) return new String(z.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        return null;
+    }
+
     private static void check(boolean cond, String msg) {
         if (!cond) throw new AssertionError(msg);
     }
@@ -412,7 +420,7 @@ public final class PnkImporterJvmTest {
                 t0.engineBaseline, t0.engineHolds, t0.baselineStatusRaw, t0.baselineStatus,
                 t0.signatureState, t0.tier, t0.verifiedKeyIds, t0.capabilities, t0.modules,
                 t0.compatStatus, t0.compatConfidence, t0.hasRuntimeProfile, t0.hasPatches, t0.hasAnchors);
-        check(!legacy21.delegatedByRoot && legacy21.delegationRole == null, "21-arg ctor defaults delegated fields");
+        check(!legacy21.delegatedByRoot && legacy21.delegationRole == null && legacy21.missing.isEmpty(), "21-arg ctor defaults delegated fields");
 
         // 3. Parse live Tier 1 (TrustedCreator) probe JSON.
         PnkImporter.ProbeResult t1 = PnkImporter.parseProbeJson(read(opsDir, "probe_tier1.json"));
@@ -558,7 +566,7 @@ public final class PnkImporterJvmTest {
                 "in_window", PnkImporter.BaselineStatus.IN_WINDOW, "verified",
                 PnkImporter.Tier.OFFICIAL, Collections.singletonList("10ba682c8ad13513"),
                 t0.capabilities, Collections.emptyMap(), "playable", "device-verified",
-                true, false, false, true, "trusted_ci");
+                true, false, false, true, "trusted_ci", Collections.emptyList());
         PnkImporter.InstallResult instA = new PnkImporter.InstallResult(
                 probeA.id, idA, "1.2.0", PnkImporter.Tier.OFFICIAL, 2,
                 profFileA.getPath(), 8, 4);
@@ -896,6 +904,28 @@ public final class PnkImporterJvmTest {
         PnkStore.recordBuilt(packB, "none");
         check(!new File(packB, PnkStore.BUILT_WITH).exists() && !PnkStore.changedSince(pnkRoot, idB, packB), "built without a kit: no record, current");
 
+        // A pack made on a PC says so in its record: a device without the kit, or with an older one, has nothing to build again
+        File packPc = workDir.resolve("pack_pc").toFile();
+        String idPc = "0100DDDD0000D000", sha = "ab".repeat(32);
+        Files.createDirectories(packPc.toPath());
+        Path recordPc = new File(packPc, PnkStore.BUILT_WITH).toPath();
+        Files.writeString(recordPc, "kit\tpeanuts/d 1.0.9 " + sha + "\n", StandardCharsets.UTF_8);
+        check(PnkStore.changedSince(pnkRoot, idPc, packPc), "built on the device, and its kit is gone: needs a build");
+        Files.writeString(recordPc, "kit\tpeanuts/d 1.0.9 " + sha + "\nmade\tpc\n", StandardCharsets.UTF_8);
+        check(PnkStore.builtWith(packPc).equals("peanuts/d 1.0.9 " + sha) && !PnkStore.changedSince(pnkRoot, idPc, packPc), "built on a PC, no kit here: current");
+        File metaPc = new File(PnkStore.kitDir(pnkRoot, idPc), ".installed.json");
+        Files.createDirectories(metaPc.getParentFile().toPath());
+        String[][] here = {{"peanuts/d", "1.0.9", sha, "", "the same kit"}, {"peanuts/d", "1.0.8", sha, "", "an older kit"}, {"peanuts/d", "1.0.10", sha, "x", "a newer kit"},
+                {"peanuts/d", "1.0.9", "cd".repeat(32), "x", "other content of the same version"}, {"other/d", "1.0.8", sha, "x", "another kit"}};
+        for (String[] k : here) {
+            Files.writeString(metaPc.toPath(), "{\"title_id\":\"" + idPc + "\",\"id\":\"" + k[0] + "\",\"version\":\"" + k[1] + "\",\"tier\":\"official\",\"content_sha256\":\"" + k[2] + "\"}", StandardCharsets.UTF_8);
+            check(PnkStore.identity(pnkRoot, idPc).equals(k[0] + " " + k[1] + " " + k[2]), "read: " + PnkStore.identity(pnkRoot, idPc));
+            check(PnkStore.changedSince(pnkRoot, idPc, packPc) == !k[3].isEmpty(), "built on a PC, and the device has " + k[4]);
+        }
+        Files.writeString(recordPc, "kit\tpending none\nmade\tpc\n", StandardCharsets.UTF_8);
+        PnkStore.deleteQuietly(PnkStore.kitDir(pnkRoot, idPc));
+        check(PnkStore.changedSince(pnkRoot, idPc, packPc), "a record that names no kit is never current");
+
         // install: a run that stopped between its two renames left only <id>.old: it is the installed kit again, and an install that fails keeps it
         File oldB = new File(pnkRoot, idB + ".old");
         Files.createDirectories(oldB.toPath());
@@ -909,6 +939,38 @@ public final class PnkImporterJvmTest {
         boolean failed = false;
         try { PnkStore.install(failing, probeB, workDir.resolve("x.pnk").toFile(), pnkRoot, true); } catch (PnkImporter.PnkException expected) { failed = true; }
         check(failed && new File(PnkStore.kitDir(pnkRoot, idB), "kept.tsv").isFile() && !oldB.exists(), "the stopped run's kit is back and a failed install keeps it");
+
+        // The kit an update replaced stays beside it: going back changes the two, removing takes both, and it is never listed as a game's kit
+        String idC = "0100CCCC0000C000";
+        String[] text = {"one"};
+        PnkImporter writes = new PnkImporter(new PnkImporter.Backend() {
+            @Override public String probeKit(String p) { return "{}"; }
+            @Override public String installKit(String p, String d, boolean t) {
+                try {
+                    Files.createDirectories(new File(d).toPath());
+                    Files.writeString(new File(d, "what.tsv").toPath(), text[0], StandardCharsets.UTF_8);
+                } catch (IOException e) { throw new IllegalStateException(e); }
+                return "{\"ok\":true,\"id\":\"peanuts/c\",\"title_id\":\"" + idC + "\",\"version\":\"" + text[0] + "\",\"tier\":\"official\",\"tier_level\":0,"
+                        + "\"extracted_files\":1,\"profile_bin_path\":null,\"profile_bin_bytes\":0,\"engine_baseline\":1}";
+            }
+            @Override public String compileProfile(String a, String b) { return "{}"; }
+            @Override public String diffKitImpact(String a, String b) { return "{}"; }
+        });
+        PnkImporter.ProbeResult probeC = new PnkImporter.ProbeResult("peanuts/c", idC, "C", "1", null, Collections.emptyList(), null, 1, Collections.emptyList(),
+                "in_window", PnkImporter.BaselineStatus.IN_WINDOW, "verified", PnkImporter.Tier.OFFICIAL, Collections.emptyList(), t0.capabilities, Collections.emptyMap(),
+                null, null, true, false, false);
+        PnkStore.install(writes, probeC, workDir.resolve("x.pnk").toFile(), pnkRoot, true);
+        check(PnkStore.previous(pnkRoot, idC) == null && PnkStore.goBack(pnkRoot, idC) == null, "a first kit has none before it");
+        String identityOne = PnkStore.identity(pnkRoot, idC);
+        PnkStore.install(writes, probeC, workDir.resolve("x.pnk").toFile(), pnkRoot, true);
+        check(PnkStore.previous(pnkRoot, idC) == null, "the same kit again replaces nothing");
+        text[0] = "two";
+        PnkStore.install(writes, probeC, workDir.resolve("x.pnk").toFile(), pnkRoot, true);
+        check("two".equals(PnkStore.installedMeta(pnkRoot, idC).version) && "one".equals(PnkStore.previous(pnkRoot, idC).version), "the kit before stays");
+        check(PnkStore.listInstalled(pnkRoot).stream().filter(k -> k.titleId.equals(idC)).count() == 1, "the kit before is not listed");
+        check("one".equals(PnkStore.goBack(pnkRoot, idC).version) && identityOne.equals(PnkStore.identity(pnkRoot, idC)), "going back is the same kit as before: a pack built with it is current");
+        check("two".equals(PnkStore.goBack(pnkRoot, idC).version) && "one".equals(PnkStore.previous(pnkRoot, idC).version), "and forward again");
+        check(PnkStore.remove(pnkRoot, idC) && !new File(pnkRoot, idC + ".prev").exists(), "removing the kit takes the one before it too");
 
         // A game.tsv or patches.tsv outside the profile's top never reaches the game's folder: shaders/<set>/ and seeds/ place only their known names
         PnkStore.deleteQuietly(PnkStore.kitDir(pnkRoot, idB));
@@ -1051,6 +1113,16 @@ public final class PnkImporterJvmTest {
         PnkStore.placeForPack(ctx, repo, idSingle, "1.0.0");
         check("single_map\n".equals(Files.readString(new File(destSingle, "shader_map.tsv").toPath(), StandardCharsets.UTF_8)),
                 "Context 4-arg placeForPack copies shaders/base/shader_map.tsv");
+
+        // Kits.tables of a game with a .pnk kit: the tables the packer was given, read without a build kit of the releases (0.2.3: a rebuild stopped there)
+        File tablesCache = new File(pnkRoot.getParentFile(), "pnk-tables");
+        check("single_map\n".equals(tableOf(pnkRoot, tablesCache, idSingle, "shader_map.tsv")), "tables: shaders/base/shader_map.tsv");
+        check(Files.readString(new File(kdSingle, "profile/game.tsv").toPath(), StandardCharsets.UTF_8).equals(tableOf(pnkRoot, tablesCache, idSingle, "game.tsv")), "tables: profile/game.tsv");
+        check(tableOf(pnkRoot, tablesCache, idSingle, "not_allowlisted.tsv") == null, "tables: only the shader tables");
+        boolean noKit = false;
+        try { PnkStore.tables(pnkRoot, tablesCache, "0100FFFFFFFFF000").close(); } catch (IOException expected) { noKit = true; }
+        check(noKit, "tables: a game without a .pnk kit has none");
+        check(tablesCache.list().length <= 1, "tables: nothing but the kept zip stays");
 
         // A map larger than one kit entry is placed as one file. A bad update leaves that file alone.
         File singleSet = new File(kdSingle, "shaders/base");
@@ -1306,18 +1378,11 @@ class PnkImporterTests(unittest.TestCase):
         src = PNK_SHEET_JAVA.read_text(encoding="utf-8")
         self.assertIn("new Sheet(", src)
         self.assertNotIn("AlertDialog.Builder", src)
-        self.assertIn("allowTier2", src)
-        self.assertIn("PnkStore.install(importer, probe, pnkFile", src)   # installed into a new folder, recorded, then put in place: a failure is said
-        self.assertIn("R.color.pn_on_leaf", src)
-        self.assertIn("setOnDismissListener", src)
-        self.assertIn("tier2Switch.setFocusable(false)", src)
-        self.assertIn("enable(installBtn, tier2Confirmed[0]);", src)   # Install off until the switch: faded, as the app's own disabled buttons
+        self.assertIn("enable(b, false);", src)   # the yes stays off until the player vouches for the file: faded, as the app's own disabled buttons
         self.assertIn("b.setAlpha(on ? 1f : 0.42f);", src)
-        self.assertNotIn("installBtn.setEnabled(", src)
         kit_import_src = KIT_IMPORT_UI_JAVA.read_text(encoding="utf-8")
         self.assertNotIn("AlertDialog.Builder", kit_import_src)
         self.assertIn("isRejectedRawProfileName", kit_import_src)
-        self.assertIn("Upstream.reloadProfiles()", kit_import_src)
         self.assertIn('"Import .pnk kit"', GAME_SHEET_JAVA.read_text(encoding="utf-8"))
         for path in (PNK_SHEET_JAVA, KIT_IMPORT_UI_JAVA, GAME_SHEET_JAVA):
             text = path.read_text(encoding="utf-8")
